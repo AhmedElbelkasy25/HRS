@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="HRS.Application/HRS.Application.csproj" />
+  <Project Path="HRS.Domain/HRS.Domain.csproj" />
+  <Project Path="HRS.Infrastructure/HRS.Infrastructure.csproj" />
   <Project Path="HRS/HRS.csproj" />
 </Solution>
