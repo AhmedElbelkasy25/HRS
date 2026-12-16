@@ -1,0 +1,51 @@
+@model GroupFormVm
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit group" : "Add group";
+    var action = Model.IsEdit ? "Edit" : "Create";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-action="@action" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3 col-md-6">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <h5 class="mt-4">Permissions</h5>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Page</th>
+                <th>View</th>
+                <th>Add</th>
+                <th>Edit</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Model.Permissions.Count; i++)
+            {
+                <tr>
+                    <td>
+                        @Model.Permissions[i].PageName
+                        <input type="hidden" asp-for="Permissions[i].PageId" />
+                        <input type="hidden" asp-for="Permissions[i].PageName" />
+                    </td>
+                    <td><input asp-for="Permissions[i].CanView" class="form-check-input" /></td>
+                    <td><input asp-for="Permissions[i].CanAdd" class="form-check-input" /></td>
+                    <td><input asp-for="Permissions[i].CanEdit" class="form-check-input" /></td>
+                    <td><input asp-for="Permissions[i].CanDelete" class="form-check-input" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary" data-confirm="Save this group?">Save</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+</form>

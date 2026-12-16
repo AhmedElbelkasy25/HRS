@@ -1,4 +1,16 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+document.addEventListener('submit', function (event) {
+    var form = event.target;
+    var message = form.getAttribute('data-confirm');
 
-// Write your JavaScript code.
+    if (message && !window.confirm(message)) {
+        event.preventDefault();
+    }
+});
+
+document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-print]');
+
+    if (button) {
+        window.print();
+    }
+});

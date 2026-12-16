@@ -3,6 +3,8 @@ namespace HRS.Domain.Models
     public class Salary
     {
         public int Id { get; set; }
+        public int Month { get; set; }
+        public int Year { get; set; }
         public double NetSalary { get; set; }
         public int AttendanceDays { get; set; }
         public int AbsenceDays { get; set; }

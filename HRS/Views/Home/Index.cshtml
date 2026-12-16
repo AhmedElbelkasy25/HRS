@@ -1,8 +1,47 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center mb-4">
+    <h1 class="display-6">Human resources system</h1>
+    <p class="text-muted">Employees, attendance, vacations and salaries in one place.</p>
 </div>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <div class="text-center">
+        <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Login</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Employees</h5>
+                    <p class="card-text">Add and edit the employees personal and work data.</p>
+                    <a class="btn btn-outline-primary" asp-controller="Employees" asp-action="Index">Open</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Attendance</h5>
+                    <p class="card-text">Review the arrival and departure times, and import them from Excel.</p>
+                    <a class="btn btn-outline-primary" asp-controller="Attendance" asp-action="Index">Open</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Salaries</h5>
+                    <p class="card-text">Calculate the monthly salary report and print the salary slips.</p>
+                    <a class="btn btn-outline-primary" asp-controller="Salaries" asp-action="Index">Open</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

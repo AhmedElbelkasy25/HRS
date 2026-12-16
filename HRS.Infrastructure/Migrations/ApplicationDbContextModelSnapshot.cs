@@ -164,6 +164,12 @@ namespace HRS.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<double>("DeductionHourMultiplier")
+                        .HasColumnType("float");
+
+                    b.Property<double>("ExtraHourMultiplier")
+                        .HasColumnType("float");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -292,8 +298,14 @@ namespace HRS.Infrastructure.Migrations
                     b.Property<int>("ExtraHours")
                         .HasColumnType("int");
 
+                    b.Property<int>("Month")
+                        .HasColumnType("int");
+
                     b.Property<double>("NetSalary")
                         .HasColumnType("float");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -486,6 +498,9 @@ namespace HRS.Infrastructure.Migrations
             modelBuilder.Entity("HRS.Domain.Models.Employee", b =>
                 {
                     b.HasBaseType("HRS.Domain.Models.ApplicationUser");
+
+                    b.Property<DateTime>("BirthDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("DepartmentId")
                         .HasColumnType("int");

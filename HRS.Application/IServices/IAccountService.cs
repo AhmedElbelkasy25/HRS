@@ -1,0 +1,16 @@
+using HRS.Application.ViewModels;
+using HRS.Domain.Models;
+
+namespace HRS.Application.IServices
+{
+    public interface IAccountService
+    {
+        Task<(bool Success, string Message, ApplicationUser? User)> LoginAsync(LoginVM model);
+        Task LogoutAsync();
+        Task<(bool Success, string Message, List<UserListVm> Users)> GetUsersAsync();
+        Task<(bool Success, string Message, UserFormVm? Form)> GetUserFormAsync(string id);
+        Task<(bool Success, string Message, string? Id)> CreateUserAsync(UserFormVm model);
+        Task<(bool Success, string Message)> UpdateUserAsync(UserFormVm model);
+        Task<(bool Success, string Message)> DeleteUserAsync(string id);
+    }
+}

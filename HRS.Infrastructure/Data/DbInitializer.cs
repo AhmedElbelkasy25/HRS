@@ -1,21 +1,21 @@
-﻿using HRS.Domain.Models;
+using HRS.Domain.Constants;
+using HRS.Domain.Enums;
+using HRS.Domain.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace HRS.Infrastructure.Data
 {
     public static class DbInitializer
     {
-        public const string HrRole = "Hr";
-        public const string UserRole = "User";
+        public const string HrRole = Roles.Hr;
+        public const string UserRole = Roles.User;
 
         public static async Task InitializeAsync(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            RoleManager<IdentityRole> roleManager)
+            RoleManager<IdentityRole> roleManager,
+            BootstrapAdmin? bootstrapAdmin)
         {
             await context.Database.MigrateAsync();
 
@@ -28,39 +28,95 @@ namespace HRS.Infrastructure.Data
                 }
             }
 
-            const string hrEmail = "hr123@Pioneers-Sulotions.com";
-            const string hrPassword = "@Aa123456";
-
-            var admin = await userManager.FindByEmailAsync(hrEmail);
-            if (admin is null)
+            if (bootstrapAdmin is not null)
             {
-                admin = new ApplicationUser
-                {
-                    UserName = "hr123",
-                    Email = hrEmail,
-                    FullName = "Admin",
-                    EmailConfirmed = true,
-                    PhoneNumberConfirmed = true
-                };
+                var admin = await userManager.FindByEmailAsync(bootstrapAdmin.Email);
 
-                var result = await userManager.CreateAsync(admin, hrPassword);
-                if (result.Succeeded)
+                if (admin is null)
+                {
+                    admin = new ApplicationUser
+                    {
+                        UserName = bootstrapAdmin.UserName,
+                        Email = bootstrapAdmin.Email,
+                        FullName = bootstrapAdmin.FullName,
+                        EmailConfirmed = true,
+                        PhoneNumberConfirmed = true
+                    };
+
+                    var result = await userManager.CreateAsync(admin, bootstrapAdmin.Password);
+
+                    if (result.Succeeded)
+                    {
+                        await userManager.AddToRoleAsync(admin, HrRole);
+                    }
+                    else
+                    {
+                        var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                        throw new Exception($"Failed to create the bootstrap HR user: {errors}");
+                    }
+                }
+                else if (!await userManager.IsInRoleAsync(admin, HrRole))
                 {
                     await userManager.AddToRoleAsync(admin, HrRole);
                 }
-                else
-                {
-                    var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                    throw new Exception($"Failed to create admin user: {errors}");
-                }
             }
-            else
+
+            await SeedPagesAsync(context);
+            await SeedDepartmentsAsync(context);
+            await SeedConfigurationAsync(context);
+        }
+
+        private static async Task SeedPagesAsync(ApplicationDbContext context)
+        {
+            var existing = await context.Pages.Select(p => p.Name).ToListAsync();
+
+            foreach (var page in Pages.All)
             {
-                if (!await userManager.IsInRoleAsync(admin, HrRole))
+                if (!existing.Contains(page))
                 {
-                    await userManager.AddToRoleAsync(admin, HrRole);
+                    context.Pages.Add(new Page { Name = page });
                 }
             }
+
+            await context.SaveChangesAsync();
+        }
+
+        private static async Task SeedDepartmentsAsync(ApplicationDbContext context)
+        {
+            string[] departments = ["Development", "Sales", "Finance", "Human resources"];
+            var existing = await context.Departments.Select(d => d.Name).ToListAsync();
+
+            foreach (var department in departments)
+            {
+                if (!existing.Contains(department))
+                {
+                    context.Departments.Add(new Department { Name = department });
+                }
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        private static async Task SeedConfigurationAsync(ApplicationDbContext context)
+        {
+            if (!await context.GeneralConfigurations.AnyAsync())
+            {
+                context.GeneralConfigurations.Add(new GeneralConfiguration
+                {
+                    Name = "General",
+                    ExtraHourMultiplier = 2,
+                    DeductionHourMultiplier = 2
+                });
+            }
+
+            if (!await context.WeeklyVacations.AnyAsync())
+            {
+                context.WeeklyVacations.AddRange(
+                    new WeeklyVacation { Day = WeekDays.Friday },
+                    new WeeklyVacation { Day = WeekDays.Saturday });
+            }
+
+            await context.SaveChangesAsync();
         }
     }
 }
