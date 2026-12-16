@@ -332,8 +332,10 @@ namespace HRS.Application.Services
                 sheet.Cell(rowIndex, 1).Value = row.EmployeeName;
                 sheet.Cell(rowIndex, 2).Value = row.DepartmentName;
                 sheet.Cell(rowIndex, 3).Value = row.Date.ToString("yyyy-MM-dd");
-                sheet.Cell(rowIndex, 4).Value = row.ArrivalTime.ToString(@"hh\:mm");
-                sheet.Cell(rowIndex, 5).Value = row.DepartureTime.ToString(@"hh\:mm");
+                sheet.Cell(rowIndex, 4).Value = row.ArrivalTime;
+                sheet.Cell(rowIndex, 5).Value = row.DepartureTime;
+                sheet.Cell(rowIndex, 4).Style.DateFormat.Format = "h:mm AM/PM";
+                sheet.Cell(rowIndex, 5).Style.DateFormat.Format = "h:mm AM/PM";
                 rowIndex++;
             }
 

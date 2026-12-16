@@ -60,6 +60,9 @@ Infrastructure, Web).
   delete records, import from Excel and export to Excel.
 - Salaries: monthly report per employee with attendance and absence days, extra and
   deducted hours, bonus, deduction and net salary, plus a printable slip.
+- Clock times (attendance records and the employee schedule) are shown and entered on
+  the 12 hour clock with the Arabic ص/م marker, so 17:00 reads 5:00 م. The stored value
+  stays 24 hour and the salary calculation is unchanged.
 
 ## Notes and limits
 

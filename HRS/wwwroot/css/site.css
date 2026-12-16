@@ -77,6 +77,46 @@ body {
     font-weight: 500;
 }
 
+/* The 12 hour clock fields: hour, minute and the Arabic morning/evening marker. */
+.hrs-time-field {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.hrs-time-field .form-select {
+    width: auto;
+    min-width: 4.25rem;
+    padding-inline: .6rem;
+}
+
+.hrs-time-field [data-time-part="hour"],
+.hrs-time-field [data-time-part="minute"] {
+    width: 4.5rem;
+}
+
+.hrs-time-field .hrs-time-sep {
+    font-weight: 600;
+    color: #6c757d;
+}
+
+.hrs-time-field [data-time-part="meridiem"] {
+    width: 3.75rem;
+    min-width: 3.75rem;
+}
+
+@media (max-width: 575.98px) {
+    .hrs-time-field [data-time-part="hour"],
+    .hrs-time-field [data-time-part="minute"] {
+        width: 4rem;
+    }
+
+    .hrs-time-field [data-time-part="meridiem"] {
+        width: 3.25rem;
+        min-width: 3.25rem;
+    }
+}
+
 /* Searchable employee dropdown (the Select2 style picker). */
 .employee-select {
     position: relative;

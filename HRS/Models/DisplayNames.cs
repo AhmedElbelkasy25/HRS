@@ -55,9 +55,23 @@ namespace HRS.Models
             return month is >= 1 and <= 12 ? ArabicMonths[month - 1] : month.ToString();
         }
 
+        /// <summary>
+        /// A clock time on the 12 hour clock with the Arabic morning/evening marker,
+        /// so 17:00 reads "5:00 م" and midnight reads "12:00 ص".
+        /// </summary>
         public static string Time(TimeSpan? value)
         {
-            return value?.ToString(@"hh\:mm") ?? "-";
+            if (value is null)
+            {
+                return "-";
+            }
+
+            var time = value.Value;
+            var hours = ((time.Hours % 24) + 24) % 24;
+            var hour = hours % 12 == 0 ? 12 : hours % 12;
+            var marker = hours < 12 ? "ص" : "م";
+
+            return $"{hour}:{time.Minutes:00} {marker}";
         }
 
         public static string Date(DateTime? value)
