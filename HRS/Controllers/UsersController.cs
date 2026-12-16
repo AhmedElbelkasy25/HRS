@@ -3,6 +3,7 @@ using HRS.Application.ViewModels;
 using HRS.Authorization;
 using HRS.Domain.Constants;
 using HRS.Domain.Enums;
+using HRS.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,8 +12,10 @@ namespace HRS.Controllers
     [Authorize]
     public class UsersController(IAccountService accountService) : Controller
     {
+        private const int PageSize = 10;
+
         [Permission(Pages.Users, PageAction.View)]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int page = 1)
         {
             var result = await accountService.GetUsersAsync();
 
@@ -21,7 +24,12 @@ namespace HRS.Controllers
                 TempData["Error"] = result.Message;
             }
 
-            return View(result.Users);
+            var users = result.Users ?? [];
+            var pager = PagerVm.Create(page, PageSize, users.Count, nameof(Index), "Users", "مستخدم");
+
+            ViewData["Pager"] = pager;
+
+            return View(users.Skip((pager.Page - 1) * PageSize).Take(PageSize).ToList());
         }
 
         [Permission(Pages.Users, PageAction.Add)]

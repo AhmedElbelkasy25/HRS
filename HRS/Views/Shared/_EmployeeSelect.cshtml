@@ -1,0 +1,7 @@
+@model HRS.Models.EmployeeSelectVm
+<div class="employee-select" data-url="@Model.Url" data-selected-text="@Model.SelectedText">
+    <input type="hidden" name="@Model.Name" value="@Model.SelectedId" />
+    <input type="text" class="form-control employee-select-input" placeholder="@Model.Placeholder"
+           autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" />
+    <div class="employee-select-menu" role="listbox"></div>
+</div>

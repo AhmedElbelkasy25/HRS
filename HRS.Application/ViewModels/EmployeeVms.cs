@@ -21,74 +21,74 @@ namespace HRS.Application.ViewModels
         public string? Id { get; set; }
 
         [Required(ErrorMessage = "هذا الحقل مطلوب")]
-        [Display(Name = "Full name")]
+        [Display(Name = "الاسم بالكامل")]
         public string FullName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "هذا الحقل مطلوب")]
-        [Display(Name = "Username")]
+        [Display(Name = "اسم المستخدم")]
         public string UserName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "هذا الحقل مطلوب")]
-        [EmailAddress(ErrorMessage = "Please enter a valid email")]
-        [Display(Name = "Email")]
+        [EmailAddress(ErrorMessage = "من فضلك ادخل بريد إلكتروني صحيح")]
+        [Display(Name = "البريد الإلكتروني")]
         public string Email { get; set; } = string.Empty;
 
         [DataType(DataType.Password)]
-        [Display(Name = "Password")]
+        [Display(Name = "كلمة المرور")]
         public string? Password { get; set; }
 
-        [Display(Name = "Address")]
+        [Display(Name = "العنوان")]
         public string? Address { get; set; }
 
         [Required(ErrorMessage = "من فضلك ادخل رقم تليفون صحيح")]
         [RegularExpression(@"^\d{11}$", ErrorMessage = "من فضلك ادخل رقم تليفون صحيح")]
-        [Display(Name = "Phone number")]
+        [Display(Name = "رقم التليفون")]
         public string PhoneNumber { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "من فضلك ادخل تاريخ الميلاد الصحيح")]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
-        [Display(Name = "Birth date")]
+        [Display(Name = "تاريخ الميلاد")]
         public DateTime? BirthDate { get; set; }
 
         [Required(ErrorMessage = "هذا الحقل مطلوب")]
-        [Display(Name = "Gender")]
+        [Display(Name = "النوع")]
         public EmployeeGender? Gender { get; set; }
 
         [Required(ErrorMessage = "هذا الحقل مطلوب")]
-        [Display(Name = "Nationality")]
+        [Display(Name = "الجنسية")]
         public string Nationality { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "يجب الا يقل الرقم القومى عن 14 رقم !")]
         [RegularExpression(@"^\d{14,}$", ErrorMessage = "يجب الا يقل الرقم القومى عن 14 رقم !")]
-        [Display(Name = "National id")]
+        [Display(Name = "الرقم القومي")]
         public string NationId { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "هذا الحقل مطلوب")]
-        [Display(Name = "Department")]
+        [Display(Name = "القسم")]
         public int? DepartmentId { get; set; }
 
         [Required(ErrorMessage = "من فضلك ادخل تاريخ تعاقد صحيح")]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
-        [Display(Name = "Hiring date")]
+        [Display(Name = "تاريخ التعاقد")]
         public DateTime? HiringDate { get; set; }
 
         [Required(ErrorMessage = "من فضلك ادخل راتب صحيح")]
         [Range(1, double.MaxValue, ErrorMessage = "من فضلك ادخل راتب صحيح")]
-        [Display(Name = "Salary")]
+        [Display(Name = "الراتب")]
         public double? Salary { get; set; }
 
-        [Required(ErrorMessage = "This field is required")]
+        [Required(ErrorMessage = "هذا الحقل مطلوب")]
         [DataType(DataType.Time)]
         [DisplayFormat(DataFormatString = @"{0:hh\:mm}", ApplyFormatInEditMode = true)]
-        [Display(Name = "Arrival time")]
+        [Display(Name = "موعد الحضور")]
         public TimeSpan? ArrivalTime { get; set; }
 
-        [Required(ErrorMessage = "This field is required")]
+        [Required(ErrorMessage = "هذا الحقل مطلوب")]
         [DataType(DataType.Time)]
         [DisplayFormat(DataFormatString = @"{0:hh\:mm}", ApplyFormatInEditMode = true)]
-        [Display(Name = "Departure time")]
+        [Display(Name = "موعد الانصراف")]
         public TimeSpan? DepartureTime { get; set; }
 
         public List<OptionVm> Departments { get; set; } = [];

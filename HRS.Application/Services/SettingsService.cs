@@ -35,7 +35,7 @@ namespace HRS.Application.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Loading the general settings failed");
-                return (false, "Something went wrong while loading the settings", new SettingsVm());
+                return (false, "حدث خطأ أثناء تحميل الإعدادات", new SettingsVm());
             }
         }
 
@@ -45,7 +45,7 @@ namespace HRS.Application.Services
             {
                 if (model.ExtraHourMultiplier <= 0 || model.DeductionHourMultiplier <= 0)
                 {
-                    return (false, "Please enter valid values");
+                    return (false, "من فضلك ادخل قيم صحيحة");
                 }
 
                 var config = await unitOfWork.GeneralConfigurations.GetOneAsync();
@@ -85,12 +85,12 @@ namespace HRS.Application.Services
                     await unitOfWork.WeeklyVacations.CreateAllAsync(newDays);
                 }
 
-                return (true, "Settings saved successfully");
+                return (true, "تم حفظ الإعدادات بنجاح");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Saving the general settings failed");
-                return (false, "Something went wrong while saving the settings");
+                return (false, "حدث خطأ أثناء حفظ الإعدادات");
             }
         }
     }

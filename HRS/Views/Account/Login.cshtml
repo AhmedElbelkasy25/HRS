@@ -1,34 +1,36 @@
 @model LoginVM
 @{
-    ViewData["Title"] = "Login";
+    ViewData["Title"] = "تسجيل الدخول";
+    Layout = "_AuthLayout";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card">
-            <div class="card-header">
-                <h4 class="mb-0">Login</h4>
-            </div>
-            <div class="card-body">
-                <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
-
-                    <div class="mb-3">
-                        <label asp-for="EmailOrUserName" class="form-label"></label>
-                        <input asp-for="EmailOrUserName" class="form-control" autofocus />
-                        <span asp-validation-for="EmailOrUserName" class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label"></label>
-                        <input asp-for="Password" class="form-control" />
-                        <span asp-validation-for="Password" class="text-danger"></span>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100">Login</button>
-                </form>
-            </div>
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="text-center mb-4">
+            <span class="icon-shape icon-lg bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-3" style="width:56px;height:56px;">
+                <i class="ti ti-building-community fs-3"></i>
+            </span>
+            <h1 class="fs-4 mb-1">نظام الموارد البشرية</h1>
+            <p class="text-secondary small mb-0">سجل الدخول للوصول إلى بيانات الموظفين والحضور والرواتب.</p>
         </div>
+
+        <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="EmailOrUserName" class="form-label">البريد الإلكتروني أو اسم المستخدم</label>
+                <input asp-for="EmailOrUserName" class="form-control" autofocus autocomplete="username" />
+                <span asp-validation-for="EmailOrUserName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label">كلمة المرور</label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">تسجيل الدخول</button>
+        </form>
     </div>
 </div>
 

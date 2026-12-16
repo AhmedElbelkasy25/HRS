@@ -15,7 +15,14 @@ namespace HRS.Domain.Constants
         {
             return page switch
             {
-                OfficialVacations => "Official vacations",
+                Employees => "الموظفون",
+                Users => "المستخدمون",
+                Groups => "مجموعات المستخدمين",
+                Settings => "الإعدادات العامة",
+                Departments => "الأقسام",
+                OfficialVacations => "الإجازات الرسمية",
+                Attendance => "الحضور والانصراف",
+                Salaries => "الرواتب",
                 _ => page
             };
         }

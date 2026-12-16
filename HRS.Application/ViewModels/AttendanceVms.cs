@@ -4,20 +4,20 @@ namespace HRS.Application.ViewModels
 {
     public class AttendanceSearchVm
     {
-        [Display(Name = "Employee name")]
+        [Display(Name = "اسم الموظف")]
         public string? EmployeeName { get; set; }
 
-        [Display(Name = "Department")]
+        [Display(Name = "القسم")]
         public int? DepartmentId { get; set; }
 
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
-        [Display(Name = "From")]
+        [Display(Name = "من تاريخ")]
         public DateTime? From { get; set; }
 
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
-        [Display(Name = "To")]
+        [Display(Name = "إلى تاريخ")]
         public DateTime? To { get; set; }
 
         public int Page { get; set; } = 1;
@@ -45,25 +45,25 @@ namespace HRS.Application.ViewModels
         public int Id { get; set; }
 
         [Required(ErrorMessage = "هذا الحقل مطلوب")]
-        [Display(Name = "Employee")]
+        [Display(Name = "الموظف")]
         public string? EmployeeId { get; set; }
 
         [Required(ErrorMessage = "هذا الحقل مطلوب")]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
-        [Display(Name = "Date")]
+        [Display(Name = "التاريخ")]
         public DateTime? Date { get; set; }
 
         [Required(ErrorMessage = "هذا الحقل مطلوب")]
         [DataType(DataType.Time)]
         [DisplayFormat(DataFormatString = @"{0:hh\:mm}", ApplyFormatInEditMode = true)]
-        [Display(Name = "Arrival time")]
+        [Display(Name = "موعد الحضور")]
         public TimeSpan? ArrivalTime { get; set; }
 
         [Required(ErrorMessage = "هذا الحقل مطلوب")]
         [DataType(DataType.Time)]
         [DisplayFormat(DataFormatString = @"{0:hh\:mm}", ApplyFormatInEditMode = true)]
-        [Display(Name = "Departure time")]
+        [Display(Name = "موعد الانصراف")]
         public TimeSpan? DepartureTime { get; set; }
 
         public List<StringOptionVm> Employees { get; set; } = [];

@@ -70,7 +70,7 @@ namespace HRS.Application.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Loading the salary report failed");
-                return (false, "Something went wrong while loading the salary report", model);
+                return (false, "حدث خطأ أثناء تحميل تقرير الرواتب", model);
             }
         }
 
@@ -80,7 +80,7 @@ namespace HRS.Application.Services
             {
                 if (month < 1 || month > 12)
                 {
-                    return (false, "Please select a valid month", 0);
+                    return (false, "من فضلك اختر شهر صحيح", 0);
                 }
 
                 if (year < 2008 || year > DateTime.Today.Year)
@@ -92,7 +92,7 @@ namespace HRS.Application.Services
 
                 if (rows.Count == 0)
                 {
-                    return (false, "There are no employees to calculate", 0);
+                    return (false, "لا يوجد موظفون لحساب رواتبهم", 0);
                 }
 
                 var existing = (await unitOfWork.Salaries.GetAsync(expression: s => s.Month == month && s.Year == year)).ToList();
@@ -114,12 +114,12 @@ namespace HRS.Application.Services
                     }
                 }
 
-                return (true, "Salaries calculated successfully", rows.Count);
+                return (true, "تم حساب الرواتب بنجاح", rows.Count);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Calculating the salaries for {Month}/{Year} failed", month, year);
-                return (false, "Something went wrong while calculating the salaries", 0);
+                return (false, "حدث خطأ أثناء حساب الرواتب", 0);
             }
         }
 
@@ -137,7 +137,7 @@ namespace HRS.Application.Services
 
                 if (salary is null)
                 {
-                    return (false, "Salary record not found", null);
+                    return (false, "سجل الراتب غير موجود", null);
                 }
 
                 var slip = new SalarySlipVm
@@ -163,7 +163,7 @@ namespace HRS.Application.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Loading the salary slip {SalaryId} failed", id);
-                return (false, "Something went wrong while loading the salary slip", null);
+                return (false, "حدث خطأ أثناء تحميل مفردات الراتب", null);
             }
         }
 

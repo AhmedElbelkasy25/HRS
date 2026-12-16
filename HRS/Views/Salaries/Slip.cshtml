@@ -1,34 +1,36 @@
 @model SalarySlipVm
 @{
-    ViewData["Title"] = "Salary slip";
-    var month = System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(Model.Month);
+    ViewData["Title"] = "مفردات الراتب";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3 no-print">
-    <h1>Salary slip</h1>
+<div class="hrs-page-head no-print">
     <div>
-        <button type="button" class="btn btn-primary" data-print>Print</button>
-        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-month="@Model.Month" asp-route-year="@Model.Year">Back</a>
+        <h1>مفردات الراتب</h1>
+        <p class="hrs-subtitle">@DisplayNames.Month(Model.Month) @Model.Year</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-primary" data-print><i class="ti ti-printer"></i> طباعة</button>
+        <a class="btn btn-light" asp-action="Index" asp-route-month="@Model.Month" asp-route-year="@Model.Year">رجوع</a>
     </div>
 </div>
 
 <div class="salary-slip">
-    <h4>Human resources system</h4>
-    <p class="mb-1"><strong>Employee:</strong> @Model.EmployeeName</p>
-    <p class="mb-1"><strong>Department:</strong> @Model.Department</p>
-    <p class="mb-1"><strong>Period:</strong> @month @Model.Year</p>
-    <p class="mb-3"><strong>Hiring date:</strong> @Model.HiringDate.ToString("yyyy-MM-dd")</p>
+    <h2 class="fs-5 mb-3">نظام الموارد البشرية - مفردات الراتب</h2>
+    <p class="mb-1"><strong>الموظف:</strong> @Model.EmployeeName</p>
+    <p class="mb-1"><strong>القسم:</strong> @Model.Department</p>
+    <p class="mb-1"><strong>الفترة:</strong> @DisplayNames.Month(Model.Month) @Model.Year</p>
+    <p class="mb-3"><strong>تاريخ التعاقد:</strong> @DisplayNames.Date(Model.HiringDate)</p>
 
-    <table class="table table-sm table-bordered">
+    <table class="table table-bordered mb-0">
         <tbody>
-            <tr><th style="width: 60%;">Basic salary</th><td>@Model.BasicSalary.ToString("N2")</td></tr>
-            <tr><th>Attendance days</th><td>@Model.AttendanceDays</td></tr>
-            <tr><th>Absence days</th><td>@Model.AbsenceDays</td></tr>
-            <tr><th>Extra hours</th><td>@Model.ExtraHours</td></tr>
-            <tr><th>Deducted hours</th><td>@Model.DeductedHours</td></tr>
-            <tr><th>Bonus</th><td>@Model.BonusMoney.ToString("N2")</td></tr>
-            <tr><th>Deduction</th><td>@Model.DeductedMoney.ToString("N2")</td></tr>
-            <tr><th>Net salary</th><td><strong>@Model.NetSalary.ToString("N2")</strong></td></tr>
+            <tr><th style="width: 60%;">الراتب الأساسي</th><td>@DisplayNames.Money(Model.BasicSalary)</td></tr>
+            <tr><th>أيام الحضور</th><td>@Model.AttendanceDays</td></tr>
+            <tr><th>أيام الغياب</th><td>@Model.AbsenceDays</td></tr>
+            <tr><th>ساعات إضافي</th><td>@Model.ExtraHours</td></tr>
+            <tr><th>ساعات خصم</th><td>@Model.DeductedHours</td></tr>
+            <tr><th>إجمالي الإضافي</th><td>@DisplayNames.Money(Model.BonusMoney)</td></tr>
+            <tr><th>إجمالي الخصم</th><td>@DisplayNames.Money(Model.DeductedMoney)</td></tr>
+            <tr><th>الصافي</th><td><strong>@DisplayNames.Money(Model.NetSalary)</strong></td></tr>
         </tbody>
     </table>
 </div>

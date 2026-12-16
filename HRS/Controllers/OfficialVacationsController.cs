@@ -3,6 +3,7 @@ using HRS.Application.ViewModels;
 using HRS.Authorization;
 using HRS.Domain.Constants;
 using HRS.Domain.Enums;
+using HRS.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,8 +12,10 @@ namespace HRS.Controllers
     [Authorize]
     public class OfficialVacationsController(IOfficialVacationService vacationService) : Controller
     {
+        private const int PageSize = 10;
+
         [Permission(Pages.OfficialVacations, PageAction.View)]
-        public async Task<IActionResult> Index(int? year)
+        public async Task<IActionResult> Index(int? year, int page = 1)
         {
             var result = await vacationService.GetVacationsAsync(year);
 
@@ -20,6 +23,13 @@ namespace HRS.Controllers
             {
                 TempData["Error"] = result.Message;
             }
+
+            var vacations = result.Model.Vacations;
+            var pager = PagerVm.Create(page, PageSize, vacations.Count, nameof(Index), "OfficialVacations", "إجازة");
+            pager.Route["year"] = result.Model.Year.ToString();
+
+            result.Model.Vacations = vacations.Skip((pager.Page - 1) * PageSize).Take(PageSize).ToList();
+            ViewData["Pager"] = pager;
 
             return View(result.Model);
         }
@@ -43,7 +53,7 @@ namespace HRS.Controllers
 
             if (vacation is null)
             {
-                TempData["Error"] = "Vacation not found";
+                TempData["Error"] = "الإجازة غير موجودة";
                 return RedirectToAction(nameof(Index), new { year });
             }
 

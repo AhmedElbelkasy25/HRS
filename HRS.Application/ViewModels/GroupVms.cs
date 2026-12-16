@@ -25,7 +25,7 @@ namespace HRS.Application.ViewModels
         public int Id { get; set; }
 
         [Required(ErrorMessage = "من فضلك ادخل اسم المجموعة")]
-        [Display(Name = "Group name")]
+        [Display(Name = "اسم المجموعة")]
         public string Name { get; set; } = string.Empty;
 
         public List<PagePermissionVm> Permissions { get; set; } = [];

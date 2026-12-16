@@ -3,6 +3,7 @@ using HRS.Application.ViewModels;
 using HRS.Authorization;
 using HRS.Domain.Constants;
 using HRS.Domain.Enums;
+using HRS.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -31,6 +32,13 @@ namespace HRS.Controllers
             model.Page = result.Result.Page;
             model.TotalPages = result.Result.TotalPages;
             model.TotalCount = result.Result.TotalCount;
+
+            var pager = PagerVm.Create(model.Page, PageSize, model.TotalCount, nameof(Index), "Attendance", "سجل حضور");
+            pager.Route["employeeName"] = model.EmployeeName;
+            pager.Route["departmentId"] = model.DepartmentId?.ToString();
+            pager.Route["from"] = model.From?.ToString("yyyy-MM-dd");
+            pager.Route["to"] = model.To?.ToString("yyyy-MM-dd");
+            ViewData["Pager"] = pager;
 
             if (!result.Success)
             {
@@ -155,7 +163,7 @@ namespace HRS.Controllers
         {
             if (file is null || file.Length == 0)
             {
-                TempData["Error"] = "Please choose an Excel file";
+                TempData["Error"] = "من فضلك اختر ملف Excel";
                 return RedirectToAction(nameof(Index));
             }
 

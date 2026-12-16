@@ -1,51 +1,64 @@
 @model GroupFormVm
 @{
-    ViewData["Title"] = Model.IsEdit ? "Edit group" : "Add group";
+    ViewData["Title"] = Model.IsEdit ? "تعديل مجموعة" : "إضافة مجموعة";
     var action = Model.IsEdit ? "Edit" : "Create";
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="hrs-page-head">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="hrs-subtitle">حدد الصفحات والعمليات المسموح بها لهذه المجموعة.</p>
+    </div>
+</div>
 
 <form asp-action="@action" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
     <input type="hidden" asp-for="Id" />
 
-    <div class="mb-3 col-md-6">
-        <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+    <div class="hrs-card mb-3">
+        <h2>بيانات المجموعة</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label">اسم المجموعة</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+        </div>
     </div>
 
-    <h5 class="mt-4">Permissions</h5>
+    <div class="hrs-card mb-3">
+        <h2>الصلاحيات</h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>الصفحة</th>
+                        <th>عرض</th>
+                        <th>إضافة</th>
+                        <th>تعديل</th>
+                        <th>حذف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Permissions.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                @Model.Permissions[i].PageName
+                                <input type="hidden" asp-for="Permissions[i].PageId" />
+                                <input type="hidden" asp-for="Permissions[i].PageName" />
+                            </td>
+                            <td><input asp-for="Permissions[i].CanView" class="form-check-input" /></td>
+                            <td><input asp-for="Permissions[i].CanAdd" class="form-check-input" /></td>
+                            <td><input asp-for="Permissions[i].CanEdit" class="form-check-input" /></td>
+                            <td><input asp-for="Permissions[i].CanDelete" class="form-check-input" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Page</th>
-                <th>View</th>
-                <th>Add</th>
-                <th>Edit</th>
-                <th>Delete</th>
-            </tr>
-        </thead>
-        <tbody>
-            @for (var i = 0; i < Model.Permissions.Count; i++)
-            {
-                <tr>
-                    <td>
-                        @Model.Permissions[i].PageName
-                        <input type="hidden" asp-for="Permissions[i].PageId" />
-                        <input type="hidden" asp-for="Permissions[i].PageName" />
-                    </td>
-                    <td><input asp-for="Permissions[i].CanView" class="form-check-input" /></td>
-                    <td><input asp-for="Permissions[i].CanAdd" class="form-check-input" /></td>
-                    <td><input asp-for="Permissions[i].CanEdit" class="form-check-input" /></td>
-                    <td><input asp-for="Permissions[i].CanDelete" class="form-check-input" /></td>
-                </tr>
-            }
-        </tbody>
-    </table>
-
-    <button type="submit" class="btn btn-primary" data-confirm="Save this group?">Save</button>
-    <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    <button type="submit" class="btn btn-primary" data-confirm="هل تريد حفظ المجموعة؟">حفظ</button>
+    <a class="btn btn-light" asp-action="Index">إلغاء</a>
 </form>

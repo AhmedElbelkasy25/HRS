@@ -17,30 +17,30 @@ namespace HRS.Application.ViewModels
     {
         public string? Id { get; set; }
 
-        [Required(ErrorMessage = "This field is required")]
-        [Display(Name = "Full name")]
+        [Required(ErrorMessage = "هذا الحقل مطلوب")]
+        [Display(Name = "الاسم بالكامل")]
         public string FullName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "This field is required")]
-        [Display(Name = "Username")]
+        [Required(ErrorMessage = "هذا الحقل مطلوب")]
+        [Display(Name = "اسم المستخدم")]
         public string UserName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "This field is required")]
-        [EmailAddress(ErrorMessage = "Please enter a valid email")]
-        [Display(Name = "Email")]
+        [Required(ErrorMessage = "هذا الحقل مطلوب")]
+        [EmailAddress(ErrorMessage = "من فضلك ادخل بريد إلكتروني صحيح")]
+        [Display(Name = "البريد الإلكتروني")]
         public string Email { get; set; } = string.Empty;
 
-        [Display(Name = "Phone number")]
+        [Display(Name = "رقم التليفون")]
         public string? PhoneNumber { get; set; }
 
-        [Display(Name = "Address")]
+        [Display(Name = "العنوان")]
         public string? Address { get; set; }
 
         [DataType(DataType.Password)]
-        [Display(Name = "Password")]
+        [Display(Name = "كلمة المرور")]
         public string? Password { get; set; }
 
-        [Display(Name = "Group")]
+        [Display(Name = "المجموعة")]
         public int? GroupRuleId { get; set; }
 
         public List<OptionVm> Groups { get; set; } = [];
