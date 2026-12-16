@@ -7,7 +7,7 @@ namespace HRS.Application.IServices
     {
         Task<(bool Success, string Message, ApplicationUser? User)> LoginAsync(LoginVM model);
         Task LogoutAsync();
-        Task<(bool Success, string Message, List<UserListVm> Users)> GetUsersAsync();
+        Task<(bool Success, string Message, PagedResultVm<UserListVm> Users)> GetUsersAsync(int page, int pageSize);
         Task<(bool Success, string Message, UserFormVm? Form)> GetUserFormAsync(string id);
         Task<(bool Success, string Message, string? Id)> CreateUserAsync(UserFormVm model);
         Task<(bool Success, string Message)> UpdateUserAsync(UserFormVm model);

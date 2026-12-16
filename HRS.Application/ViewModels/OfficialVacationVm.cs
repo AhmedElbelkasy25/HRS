@@ -22,6 +22,7 @@ namespace HRS.Application.ViewModels
         public int Year { get; set; }
         public List<OfficialVacationVm> Vacations { get; set; } = [];
         public List<int> Years { get; set; } = [];
+        public int TotalCount { get; set; }
         public OfficialVacationVm? Editing { get; set; }
     }
 }

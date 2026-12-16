@@ -17,19 +17,18 @@ namespace HRS.Controllers
         [Permission(Pages.Groups, PageAction.View)]
         public async Task<IActionResult> Index(int page = 1)
         {
-            var result = await groupService.GetGroupsAsync();
+            var result = await groupService.GetGroupsAsync(page, PageSize);
 
             if (!result.Success)
             {
                 TempData["Error"] = result.Message;
             }
 
-            var groups = result.Groups ?? [];
-            var pager = PagerVm.Create(page, PageSize, groups.Count, nameof(Index), "Groups", "مجموعة");
+            var pager = PagerVm.Create(result.Groups.Page, PageSize, result.Groups.TotalCount, nameof(Index), "Groups", "مجموعة");
 
             ViewData["Pager"] = pager;
 
-            return View(groups.Skip((pager.Page - 1) * PageSize).Take(PageSize).ToList());
+            return View(result.Groups.Items);
         }
 
         [Permission(Pages.Groups, PageAction.Add)]

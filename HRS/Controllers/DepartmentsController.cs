@@ -17,19 +17,18 @@ namespace HRS.Controllers
         [Permission(Pages.Departments, PageAction.View)]
         public async Task<IActionResult> Index(int page = 1)
         {
-            var result = await departmentService.GetDepartmentsAsync();
+            var result = await departmentService.GetDepartmentsPageAsync(page, PageSize);
 
             if (!result.Success)
             {
                 TempData["Error"] = result.Message;
             }
 
-            var departments = result.Departments ?? [];
-            var pager = PagerVm.Create(page, PageSize, departments.Count, nameof(Index), "Departments", "قسم");
+            var pager = PagerVm.Create(result.Departments.Page, PageSize, result.Departments.TotalCount, nameof(Index), "Departments", "قسم");
 
             ViewData["Pager"] = pager;
 
-            return View(departments.Skip((pager.Page - 1) * PageSize).Take(PageSize).ToList());
+            return View(result.Departments.Items);
         }
 
         [HttpPost]

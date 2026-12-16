@@ -1,4 +1,5 @@
 using HRS.Application.IRepositories;
+using HRS.Application.Paging;
 using HRS.Application.IServices;
 using HRS.Application.ViewModels;
 using HRS.Domain.Constants;
@@ -6,6 +7,7 @@ using HRS.Domain.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Linq.Expressions;
 
 namespace HRS.Application.Services
 {
@@ -14,48 +16,41 @@ namespace HRS.Application.Services
         IUnitOfWork unitOfWork,
         ILogger<EmployeeService> logger) : IEmployeeService
     {
-        public async Task<(bool Success, string Message, List<EmployeeListVm> Employees)> GetEmployeesAsync(string? search)
+        public async Task<(bool Success, string Message, PagedResultVm<EmployeeListVm> Employees)> GetEmployeesAsync(string? search, int page, int pageSize)
         {
             try
             {
-                var query = unitOfWork.Employees
-                    .GetQueryable(tracked: false)
-                    .Include(e => e.Department)
-                    .Include(e => e.WorkInfo)
-                    .AsQueryable();
-
-                if (!string.IsNullOrWhiteSpace(search))
-                {
-                    query = query.Where(e =>
-                        (e.FullName != null && e.FullName.Contains(search)) ||
-                        (e.UserName != null && e.UserName.Contains(search)) ||
-                        e.NationId.Contains(search));
-                }
-
-                var employees = await query
+                var employees = await ApplySearch(ListQuery(), search)
                     .OrderBy(e => e.FullName)
-                    .ToListAsync();
+                    .ThenBy(e => e.Id)
+                    .Select(ToListVm())
+                    .ToPagedResultAsync(page, pageSize);
 
-                var result = employees
-                    .Select(e => new EmployeeListVm
-                    {
-                        Id = e.Id,
-                        FullName = e.FullName ?? string.Empty,
-                        UserName = e.UserName ?? string.Empty,
-                        Email = e.Email ?? string.Empty,
-                        PhoneNumber = e.PhoneNumber ?? string.Empty,
-                        Department = e.Department?.Name ?? string.Empty,
-                        Nationality = e.Nationality,
-                        HiringDate = e.WorkInfo?.HiringDate ?? DateTime.MinValue,
-                        Salary = e.WorkInfo?.Salary ?? 0
-                    })
-                    .ToList();
-
-                return (true, string.Empty, result);
+                return (true, string.Empty, employees);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Loading the employees failed");
+                return (false, "حدث خطأ أثناء تحميل الموظفين", new PagedResultVm<EmployeeListVm> { Page = page, PageSize = pageSize });
+            }
+        }
+
+        public async Task<(bool Success, string Message, List<EmployeeListVm> Employees)> LookupEmployeesAsync(string? term, int limit)
+        {
+            try
+            {
+                var employees = await ApplySearch(ListQuery(), term)
+                    .OrderBy(e => e.FullName)
+                    .ThenBy(e => e.Id)
+                    .Take(limit > 0 ? limit : 20)
+                    .Select(ToListVm())
+                    .ToListAsync();
+
+                return (true, string.Empty, employees);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Loading the employee picker failed");
                 return (false, "حدث خطأ أثناء تحميل الموظفين", []);
             }
         }
@@ -285,6 +280,42 @@ namespace HRS.Application.Services
                 logger.LogError(ex, "Deleting the employee {EmployeeId} failed", id);
                 return (false, "حدث خطأ أثناء حذف الموظف");
             }
+        }
+
+        private IQueryable<Employee> ListQuery()
+        {
+            return unitOfWork.Employees.GetQueryable(tracked: false);
+        }
+
+        private static IQueryable<Employee> ApplySearch(IQueryable<Employee> query, string? search)
+        {
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                return query;
+            }
+
+            return query.Where(e =>
+                (e.FullName != null && e.FullName.Contains(search)) ||
+                (e.UserName != null && e.UserName.Contains(search)) ||
+                e.NationId.Contains(search));
+        }
+
+        // The columns of the list are projected in the database, so a page query only reads
+        // the rows it shows and the values it prints.
+        private static Expression<Func<Employee, EmployeeListVm>> ToListVm()
+        {
+            return e => new EmployeeListVm
+            {
+                Id = e.Id,
+                FullName = e.FullName ?? string.Empty,
+                UserName = e.UserName ?? string.Empty,
+                Email = e.Email ?? string.Empty,
+                PhoneNumber = e.PhoneNumber ?? string.Empty,
+                Department = e.Department != null ? e.Department.Name : string.Empty,
+                Nationality = e.Nationality,
+                HiringDate = e.WorkInfo != null ? e.WorkInfo.HiringDate : DateTime.MinValue,
+                Salary = e.WorkInfo != null ? e.WorkInfo.Salary : 0
+            };
         }
 
         private async Task<List<OptionVm>> GetDepartmentOptionsAsync()

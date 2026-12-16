@@ -17,18 +17,16 @@ namespace HRS.Controllers
         [Permission(Pages.OfficialVacations, PageAction.View)]
         public async Task<IActionResult> Index(int? year, int page = 1)
         {
-            var result = await vacationService.GetVacationsAsync(year);
+            var result = await vacationService.GetVacationsAsync(year, page, PageSize);
 
             if (!result.Success)
             {
                 TempData["Error"] = result.Message;
             }
 
-            var vacations = result.Model.Vacations;
-            var pager = PagerVm.Create(page, PageSize, vacations.Count, nameof(Index), "OfficialVacations", "إجازة");
+            var pager = PagerVm.Create(page, PageSize, result.Model.TotalCount, nameof(Index), "OfficialVacations", "إجازة");
             pager.Route["year"] = result.Model.Year.ToString();
 
-            result.Model.Vacations = vacations.Skip((pager.Page - 1) * PageSize).Take(PageSize).ToList();
             ViewData["Pager"] = pager;
 
             return View(result.Model);
@@ -46,23 +44,29 @@ namespace HRS.Controllers
         }
 
         [Permission(Pages.OfficialVacations, PageAction.Edit)]
-        public async Task<IActionResult> Edit(int id, int? year)
+        public async Task<IActionResult> Edit(int id, int? year, int page = 1)
         {
-            var result = await vacationService.GetVacationsAsync(year);
-            var vacation = result.Model.Vacations.FirstOrDefault(v => v.Id == id);
+            var vacation = await vacationService.GetVacationAsync(id);
 
-            if (vacation is null)
+            if (!vacation.Success || vacation.Vacation is null)
             {
-                TempData["Error"] = "الإجازة غير موجودة";
+                TempData["Error"] = vacation.Message;
                 return RedirectToAction(nameof(Index), new { year });
             }
+
+            var result = await vacationService.GetVacationsAsync(year ?? vacation.Vacation.Date?.Year, page, PageSize);
+
+            var pager = PagerVm.Create(page, PageSize, result.Model.TotalCount, nameof(Index), "OfficialVacations", "إجازة");
+            pager.Route["year"] = result.Model.Year.ToString();
+            ViewData["Pager"] = pager;
 
             return View("Index", new OfficialVacationListVm
             {
                 Year = result.Model.Year,
                 Years = result.Model.Years,
                 Vacations = result.Model.Vacations,
-                Editing = vacation
+                TotalCount = result.Model.TotalCount,
+                Editing = vacation.Vacation
             });
         }
 

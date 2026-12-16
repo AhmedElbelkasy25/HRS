@@ -1,4 +1,5 @@
 using HRS.Application.IRepositories;
+using HRS.Application.Paging;
 using HRS.Application.IServices;
 using HRS.Application.ViewModels;
 using HRS.Domain.Constants;
@@ -57,17 +58,15 @@ namespace HRS.Application.Services
             await signInManager.SignOutAsync();
         }
 
-        public async Task<(bool Success, string Message, List<UserListVm> Users)> GetUsersAsync()
+        public async Task<(bool Success, string Message, PagedResultVm<UserListVm> Users)> GetUsersAsync(int page, int pageSize)
         {
             try
             {
                 var users = await unitOfWork.ApplicationUsers
                     .GetQueryable(tracked: false)
-                    .Include(u => u.GroupRule)
-                    .ToListAsync();
-
-                var result = users
-                    .Where(u => u is not Employee)
+                    .Where(u => !(u is Employee))
+                    .OrderBy(u => u.FullName)
+                    .ThenBy(u => u.Id)
                     .Select(u => new UserListVm
                     {
                         Id = u.Id,
@@ -75,18 +74,17 @@ namespace HRS.Application.Services
                         UserName = u.UserName ?? string.Empty,
                         Email = u.Email ?? string.Empty,
                         PhoneNumber = u.PhoneNumber ?? string.Empty,
-                        GroupName = u.GroupRule?.Name ?? "No group",
-                        UserType = string.IsNullOrWhiteSpace(u.UserType) ? Roles.User : u.UserType
+                        GroupName = u.GroupRule != null ? u.GroupRule.Name : "No group",
+                        UserType = u.UserType == null || u.UserType == string.Empty ? Roles.User : u.UserType
                     })
-                    .OrderBy(u => u.FullName)
-                    .ToList();
+                    .ToPagedResultAsync(page, pageSize);
 
-                return (true, string.Empty, result);
+                return (true, string.Empty, users);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Loading the users failed");
-                return (false, "حدث خطأ أثناء تحميل المستخدمين", []);
+                return (false, "حدث خطأ أثناء تحميل المستخدمين", new PagedResultVm<UserListVm> { Page = page, PageSize = pageSize });
             }
         }
 
