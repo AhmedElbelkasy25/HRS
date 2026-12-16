@@ -12,18 +12,20 @@ namespace HRS.Application.Services
         IUnitOfWork unitOfWork,
         ILogger<AttendanceService> logger) : IAttendanceService
     {
-        public async Task<(bool Success, string Message, List<AttendanceRowVm> Rows)> SearchAsync(AttendanceSearchVm model)
+        public async Task<(bool Success, string Message, PagedResultVm<AttendanceRowVm> Result)> SearchAsync(AttendanceSearchVm model, int page, int pageSize)
         {
+            var empty = new PagedResultVm<AttendanceRowVm> { Page = 1, PageSize = pageSize };
+
             try
             {
-                if (string.IsNullOrWhiteSpace(model.EmployeeName) && model.DepartmentId is null && model.From is null && model.To is null)
+                if (!model.HasFilters)
                 {
-                    return (false, "Please enter an employee name or select a period", []);
+                    return (false, "هذه الحقول مطلوبة", empty);
                 }
 
                 if (model.From is not null && model.To is not null && model.From.Value.Date > model.To.Value.Date)
                 {
-                    return (false, "Please enter a valid date", []);
+                    return (false, "من فضلك ادخل تاريخ صحيح", empty);
                 }
 
                 var query = unitOfWork.DailyReports
@@ -53,9 +55,25 @@ namespace HRS.Application.Services
                     query = query.Where(r => r.Date <= model.To.Value.Date);
                 }
 
-                var rows = await query
+                var totalCount = await query.CountAsync();
+
+                if (totalCount == 0 && !string.IsNullOrWhiteSpace(model.EmployeeName))
+                {
+                    return (false, "من فضلك ادخل اسم موظف صالح", empty);
+                }
+
+                if (totalCount == 0)
+                {
+                    return (false, "There is no attendance in this period", empty);
+                }
+
+                var currentPage = page < 1 ? 1 : page;
+
+                var items = await query
                     .OrderByDescending(r => r.Date)
                     .ThenBy(r => r.Employee.FullName)
+                    .Skip((currentPage - 1) * pageSize)
+                    .Take(pageSize)
                     .Select(r => new AttendanceRowVm
                     {
                         Id = r.Id,
@@ -67,22 +85,20 @@ namespace HRS.Application.Services
                     })
                     .ToListAsync();
 
-                if (rows.Count == 0 && !string.IsNullOrWhiteSpace(model.EmployeeName))
+                var result = new PagedResultVm<AttendanceRowVm>
                 {
-                    return (false, "Please enter a valid employee name", []);
-                }
+                    Items = items,
+                    Page = currentPage,
+                    PageSize = pageSize,
+                    TotalCount = totalCount
+                };
 
-                if (rows.Count == 0)
-                {
-                    return (false, "There is no attendance in this period", []);
-                }
-
-                return (true, string.Empty, rows);
+                return (true, string.Empty, result);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Searching the attendance failed");
-                return (false, "Something went wrong while searching the attendance", []);
+                return (false, "Something went wrong while searching the attendance", empty);
             }
         }
 
@@ -290,7 +306,7 @@ namespace HRS.Application.Services
 
         public async Task<(bool Success, string Message, byte[]? File, string FileName)> ExportAsync(AttendanceSearchVm model)
         {
-            var search = await SearchAsync(model);
+            var search = await SearchAsync(model, 1, 5000);
 
             if (!search.Success)
             {
@@ -311,7 +327,7 @@ namespace HRS.Application.Services
 
             var rowIndex = 2;
 
-            foreach (var row in search.Rows)
+            foreach (var row in search.Result.Items)
             {
                 sheet.Cell(rowIndex, 1).Value = row.EmployeeName;
                 sheet.Cell(rowIndex, 2).Value = row.DepartmentName;

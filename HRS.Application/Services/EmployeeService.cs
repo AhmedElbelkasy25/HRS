@@ -298,62 +298,62 @@ namespace HRS.Application.Services
         {
             if (string.IsNullOrWhiteSpace(model.FullName))
             {
-                return "Please enter the full name";
+                return "هذا الحقل مطلوب";
             }
 
             if (string.IsNullOrWhiteSpace(model.PhoneNumber) || model.PhoneNumber.Length != 11 || !model.PhoneNumber.All(char.IsDigit))
             {
-                return "Please enter a valid phone number";
+                return "من فضلك ادخل رقم تليفون صحيح";
             }
 
             if (model.BirthDate is null)
             {
-                return "Please enter a valid birth date";
+                return "من فضلك ادخل تاريخ الميلاد الصحيح";
             }
 
             if (model.BirthDate.Value.Date > DateTime.Today.AddYears(-20))
             {
-                return "The employee age must be at least 20 years";
+                return "يجب الا يقل عمر الموظف عن 20 سنة";
             }
 
             if (string.IsNullOrWhiteSpace(model.NationId) || model.NationId.Length < 14 || !model.NationId.All(char.IsDigit))
             {
-                return "The national id must be at least 14 digits";
+                return "يجب الا يقل الرقم القومى عن 14 رقم !";
             }
 
             if (model.HiringDate is null || model.HiringDate.Value.Date.Year < 2008)
             {
-                return "Please enter a valid hiring date";
+                return "من فضلك ادخل تاريخ تعاقد صحيح";
             }
 
             if (model.Salary is null || model.Salary <= 0)
             {
-                return "Please enter a valid salary";
+                return "من فضلك ادخل راتب صحيح";
             }
 
             if (model.ArrivalTime is null || model.DepartureTime is null)
             {
-                return "Please enter the arrival and departure time";
+                return "هذا الحقل مطلوب";
             }
 
             if (model.ArrivalTime.Value >= model.DepartureTime.Value)
             {
-                return "The departure time must be after the arrival time";
+                return "هذا الحقل مطلوب";
             }
 
             if (model.DepartmentId is null)
             {
-                return "Please select the department";
+                return "هذا الحقل مطلوب";
             }
 
             if (model.Gender is null)
             {
-                return "Please select the gender";
+                return "هذا الحقل مطلوب";
             }
 
             if (string.IsNullOrWhiteSpace(model.Nationality))
             {
-                return "Please enter the nationality";
+                return "هذا الحقل مطلوب";
             }
 
             return null;

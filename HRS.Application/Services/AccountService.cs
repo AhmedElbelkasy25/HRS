@@ -28,7 +28,7 @@ namespace HRS.Application.Services
 
                 if (user is null)
                 {
-                    return (false, "Please enter a valid username", null);
+                    return (false, "من فضلك ادخل اسم مستخدم صالح", null);
                 }
 
                 var result = await signInManager.PasswordSignInAsync(user, model.Password, false, false);
@@ -43,7 +43,7 @@ namespace HRS.Application.Services
                     return (false, "This account is locked, please try again later", null);
                 }
 
-                return (false, "Please enter a valid password", null);
+                return (false, "من فضلك ادخل كلمة مرور صالحة", null);
             }
             catch (Exception ex)
             {

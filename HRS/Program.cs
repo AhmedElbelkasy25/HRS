@@ -57,7 +57,32 @@ namespace HRS
                     var context = services.GetRequiredService<ApplicationDbContext>();
                     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
                     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-                    await DbInitializer.InitializeAsync(context, userManager, roleManager);
+                    var logger = services.GetRequiredService<ILogger<Program>>();
+
+                    var adminSection = builder.Configuration.GetSection("BootstrapAdmin");
+                    var adminUserName = adminSection["UserName"];
+                    var adminEmail = adminSection["Email"];
+                    var adminPassword = adminSection["Password"];
+
+                    BootstrapAdmin? bootstrapAdmin = null;
+
+                    if (!string.IsNullOrWhiteSpace(adminUserName) &&
+                        !string.IsNullOrWhiteSpace(adminEmail) &&
+                        !string.IsNullOrWhiteSpace(adminPassword))
+                    {
+                        bootstrapAdmin = new BootstrapAdmin(
+                            adminUserName,
+                            adminEmail,
+                            adminSection["FullName"] ?? "Administrator",
+                            adminPassword);
+                    }
+                    else
+                    {
+                        logger.LogWarning(
+                            "No BootstrapAdmin is configured, so no HR account was created. Set BootstrapAdmin:UserName, BootstrapAdmin:Email and BootstrapAdmin:Password with user secrets or environment variables.");
+                    }
+
+                    await DbInitializer.InitializeAsync(context, userManager, roleManager, bootstrapAdmin);
                 }
                 catch (Exception ex)
                 {

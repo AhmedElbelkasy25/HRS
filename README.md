@@ -1,1 +1,74 @@
 # HRS
+
+Human resources system for the HR user: employees, attendance, vacations and monthly
+salaries. ASP.NET Core MVC on top of a Clean Architecture split (Domain, Application,
+Infrastructure, Web).
+
+## Requirements
+
+- .NET 10 SDK
+- SQL Server, LocalDB is enough on Windows
+
+## Running it
+
+1. Set the connection string in `HRS/appsettings.json` (`ConnectionStrings:DefaultConnection`).
+
+2. Create the first HR account. Nothing is hard coded: the app only creates an HR user
+   when the values below are supplied from local configuration.
+
+   Visual Studio: right click the `HRS` project, choose **Manage User Secrets**, and add
+
+   ```json
+   {
+     "BootstrapAdmin": {
+       "UserName": "hr",
+       "Email": "hr@example.com",
+       "FullName": "HR manager",
+       "Password": "choose a strong password"
+     }
+   }
+   ```
+
+   Command line:
+
+   ```bash
+   cd HRS
+   dotnet user-secrets set "BootstrapAdmin:UserName" "hr"
+   dotnet user-secrets set "BootstrapAdmin:Email" "hr@example.com"
+   dotnet user-secrets set "BootstrapAdmin:Password" "choose a strong password"
+   ```
+
+   Environment variables work as well: `BootstrapAdmin__UserName`, `BootstrapAdmin__Email`,
+   `BootstrapAdmin__Password`. Without them the app still starts, logs a warning, and
+   creates no HR account.
+
+3. Run the app. Migrations are applied at startup, so the database, the pages and the
+   roles are created on the first run. To do it by hand:
+   `dotnet ef database update --project HRS.Infrastructure --startup-project HRS`.
+
+## What it does
+
+- Login with username or email, logout, and an access denied page.
+- User groups with per page view, add, edit and delete permissions, enforced on the
+  server and reflected in the views.
+- HR users with a group.
+- Employees with personal and work data, and the SRS validations (11 digit phone, age
+  at least 20, 14 digit national id, hiring date not before 2008, numeric salary).
+- General settings: extra hour and deduction multipliers, weekly vacation days.
+- Official vacations per year.
+- Attendance: search by employee, department and period with paging, add, edit and
+  delete records, import from Excel and export to Excel.
+- Salaries: monthly report per employee with attendance and absence days, extra and
+  deducted hours, bonus, deduction and net salary, plus a printable slip.
+
+## Notes and limits
+
+- The salary calculation is a configurable default, not a payroll policy. Working days
+  exclude the weekly vacations and the official vacations and stop at today for the
+  current month; the hourly rate is the monthly salary divided by the working days and
+  the scheduled hours; extra hours beyond the scheduled day use the extra multiplier and
+  lateness or early leave uses the deduction multiplier. Review it with HR before using
+  the numbers for real pay.
+- Messages the SRS quotes verbatim (login, groups, employees, attendance, salary year)
+  are kept in Arabic. The rest of the interface is English, matching the existing views.
+- There is no test project yet; the flows were verified by running the app.

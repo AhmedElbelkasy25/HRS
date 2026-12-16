@@ -14,7 +14,8 @@ namespace HRS.Infrastructure.Data
         public static async Task InitializeAsync(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            RoleManager<IdentityRole> roleManager)
+            RoleManager<IdentityRole> roleManager,
+            BootstrapAdmin? bootstrapAdmin)
         {
             await context.Database.MigrateAsync();
 
@@ -27,35 +28,34 @@ namespace HRS.Infrastructure.Data
                 }
             }
 
-            const string hrEmail = "hr123@Pioneers-Sulotions.com";
-            const string hrPassword = "@Aa123456";
-
-            var admin = await userManager.FindByEmailAsync(hrEmail);
-            if (admin is null)
+            if (bootstrapAdmin is not null)
             {
-                admin = new ApplicationUser
-                {
-                    UserName = "hr123",
-                    Email = hrEmail,
-                    FullName = "Admin",
-                    EmailConfirmed = true,
-                    PhoneNumberConfirmed = true
-                };
+                var admin = await userManager.FindByEmailAsync(bootstrapAdmin.Email);
 
-                var result = await userManager.CreateAsync(admin, hrPassword);
-                if (result.Succeeded)
+                if (admin is null)
                 {
-                    await userManager.AddToRoleAsync(admin, HrRole);
+                    admin = new ApplicationUser
+                    {
+                        UserName = bootstrapAdmin.UserName,
+                        Email = bootstrapAdmin.Email,
+                        FullName = bootstrapAdmin.FullName,
+                        EmailConfirmed = true,
+                        PhoneNumberConfirmed = true
+                    };
+
+                    var result = await userManager.CreateAsync(admin, bootstrapAdmin.Password);
+
+                    if (result.Succeeded)
+                    {
+                        await userManager.AddToRoleAsync(admin, HrRole);
+                    }
+                    else
+                    {
+                        var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                        throw new Exception($"Failed to create the bootstrap HR user: {errors}");
+                    }
                 }
-                else
-                {
-                    var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                    throw new Exception($"Failed to create admin user: {errors}");
-                }
-            }
-            else
-            {
-                if (!await userManager.IsInRoleAsync(admin, HrRole))
+                else if (!await userManager.IsInRoleAsync(admin, HrRole))
                 {
                     await userManager.AddToRoleAsync(admin, HrRole);
                 }

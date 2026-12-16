@@ -99,12 +99,12 @@ namespace HRS.Application.Services
 
                 if (string.IsNullOrWhiteSpace(model.Name))
                 {
-                    return (false, "Please enter the group name", null);
+                    return (false, "من فضلك ادخل اسم المجموعة", null);
                 }
 
                 if (model.Permissions.All(p => !p.CanView && !p.CanAdd && !p.CanEdit && !p.CanDelete))
                 {
-                    return (false, "Please select the group permissions before saving", null);
+                    return (false, "من فضلك قم بتحديد صلاحيات المجموعة قبل الاضافة", null);
                 }
 
                 var duplicate = await unitOfWork.GroupRules.GetOneAsync(

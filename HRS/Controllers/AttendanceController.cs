@@ -13,34 +13,52 @@ namespace HRS.Controllers
         IAttendanceService attendanceService,
         IDepartmentService departmentService) : Controller
     {
+        private const int PageSize = 10;
+
         [Permission(Pages.Attendance, PageAction.View)]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(AttendanceSearchVm model)
         {
-            var model = new AttendanceSearchVm
-            {
-                Departments = (await departmentService.GetDepartmentsAsync()).Departments
-            };
-
-            return View(model);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Permission(Pages.Attendance, PageAction.View)]
-        public async Task<IActionResult> Search(AttendanceSearchVm model)
-        {
-            var result = await attendanceService.SearchAsync(model);
-
-            model.Searched = true;
-            model.Rows = result.Rows;
             model.Departments = (await departmentService.GetDepartmentsAsync()).Departments;
+
+            if (!model.HasFilters)
+            {
+                return View(model);
+            }
+
+            var result = await attendanceService.SearchAsync(model, model.Page, PageSize);
+
+            model.Rows = result.Result.Items;
+            model.Page = result.Result.Page;
+            model.TotalPages = result.Result.TotalPages;
+            model.TotalCount = result.Result.TotalCount;
 
             if (!result.Success)
             {
                 TempData["Error"] = result.Message;
             }
 
-            return View("Index", model);
+            return View(model);
+        }
+
+        [Permission(Pages.Attendance, PageAction.View)]
+        public async Task<IActionResult> Export(AttendanceSearchVm model)
+        {
+            var result = await attendanceService.ExportAsync(model);
+
+            if (!result.Success || result.File is null)
+            {
+                TempData["Error"] = result.Message;
+
+                return RedirectToAction(nameof(Index), new
+                {
+                    employeeName = model.EmployeeName,
+                    departmentId = model.DepartmentId,
+                    from = model.From?.ToString("yyyy-MM-dd"),
+                    to = model.To?.ToString("yyyy-MM-dd")
+                });
+            }
+
+            return File(result.File, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", result.FileName);
         }
 
         [Permission(Pages.Attendance, PageAction.Add)]
@@ -149,22 +167,6 @@ namespace HRS.Controllers
             TempData[result.Success ? "Success" : "Error"] = result.Message;
 
             return RedirectToAction(nameof(Index));
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Permission(Pages.Attendance, PageAction.View)]
-        public async Task<IActionResult> Export(AttendanceSearchVm model)
-        {
-            var result = await attendanceService.ExportAsync(model);
-
-            if (!result.Success || result.File is null)
-            {
-                TempData["Error"] = result.Message;
-                return RedirectToAction(nameof(Index));
-            }
-
-            return File(result.File, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", result.FileName);
         }
 
         private async Task FillEmployeesAsync(DailyReportFormVm model)

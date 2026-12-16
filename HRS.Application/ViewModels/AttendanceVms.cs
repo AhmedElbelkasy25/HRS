@@ -20,9 +20,14 @@ namespace HRS.Application.ViewModels
         [Display(Name = "To")]
         public DateTime? To { get; set; }
 
+        public int Page { get; set; } = 1;
+        public int TotalPages { get; set; }
+        public int TotalCount { get; set; }
+
+        public bool HasFilters => !string.IsNullOrWhiteSpace(EmployeeName) || DepartmentId is not null || From is not null || To is not null;
+
         public List<OptionVm> Departments { get; set; } = [];
         public List<AttendanceRowVm> Rows { get; set; } = [];
-        public bool Searched { get; set; }
     }
 
     public class AttendanceRowVm
@@ -39,23 +44,23 @@ namespace HRS.Application.ViewModels
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "This field is required")]
+        [Required(ErrorMessage = "هذا الحقل مطلوب")]
         [Display(Name = "Employee")]
         public string? EmployeeId { get; set; }
 
-        [Required(ErrorMessage = "This field is required")]
+        [Required(ErrorMessage = "هذا الحقل مطلوب")]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
         [Display(Name = "Date")]
         public DateTime? Date { get; set; }
 
-        [Required(ErrorMessage = "This field is required")]
+        [Required(ErrorMessage = "هذا الحقل مطلوب")]
         [DataType(DataType.Time)]
         [DisplayFormat(DataFormatString = @"{0:hh\:mm}", ApplyFormatInEditMode = true)]
         [Display(Name = "Arrival time")]
         public TimeSpan? ArrivalTime { get; set; }
 
-        [Required(ErrorMessage = "This field is required")]
+        [Required(ErrorMessage = "هذا الحقل مطلوب")]
         [DataType(DataType.Time)]
         [DisplayFormat(DataFormatString = @"{0:hh\:mm}", ApplyFormatInEditMode = true)]
         [Display(Name = "Departure time")]

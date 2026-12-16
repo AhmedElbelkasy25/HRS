@@ -24,7 +24,7 @@ namespace HRS.Application.ViewModels
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Please enter the group name")]
+        [Required(ErrorMessage = "من فضلك ادخل اسم المجموعة")]
         [Display(Name = "Group name")]
         public string Name { get; set; } = string.Empty;
 

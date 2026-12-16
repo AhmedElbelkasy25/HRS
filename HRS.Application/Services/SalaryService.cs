@@ -85,7 +85,7 @@ namespace HRS.Application.Services
 
                 if (year < 2008 || year > DateTime.Today.Year)
                 {
-                    return (false, "Please select a valid year", 0);
+                    return (false, "من فضلك اختر سنة صحيحه", 0);
                 }
 
                 var rows = await CalculateAsync(month, year, null);
@@ -167,6 +167,10 @@ namespace HRS.Application.Services
             }
         }
 
+        // Default demo formula, not a payroll policy: the working days exclude the weekly
+        // and official vacations and stop at today for the current month, the hourly rate is
+        // the monthly salary over the working days and the scheduled hours, extra hours use
+        // the extra multiplier and lateness or early leave uses the deduction multiplier.
         private async Task<List<SalaryRowVm>> CalculateAsync(int month, int year, string? employeeId)
         {
             IQueryable<Employee> query = unitOfWork.Employees
