@@ -52,6 +52,9 @@ namespace HRS.Infrastructure.Migrations
                     b.Property<string>("FullName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("GroupRuleId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
@@ -90,6 +93,8 @@ namespace HRS.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GroupRuleId");
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
@@ -176,10 +181,6 @@ namespace HRS.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("ApplicationUserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<bool>("CanAdd")
                         .HasColumnType("bit");
 
@@ -199,8 +200,6 @@ namespace HRS.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("GroupRuleId");
 
@@ -507,6 +506,15 @@ namespace HRS.Infrastructure.Migrations
                     b.HasDiscriminator().HasValue("Employee");
                 });
 
+            modelBuilder.Entity("HRS.Domain.Models.ApplicationUser", b =>
+                {
+                    b.HasOne("HRS.Domain.Models.GroupRule", "GroupRule")
+                        .WithMany()
+                        .HasForeignKey("GroupRuleId");
+
+                    b.Navigation("GroupRule");
+                });
+
             modelBuilder.Entity("HRS.Domain.Models.DailyReport", b =>
                 {
                     b.HasOne("HRS.Domain.Models.Employee", "Employee")
@@ -520,12 +528,6 @@ namespace HRS.Infrastructure.Migrations
 
             modelBuilder.Entity("HRS.Domain.Models.GroupPageRule", b =>
                 {
-                    b.HasOne("HRS.Domain.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany()
-                        .HasForeignKey("ApplicationUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("HRS.Domain.Models.GroupRule", "GroupRule")
                         .WithMany("GroupPageRules")
                         .HasForeignKey("GroupRuleId")
@@ -537,8 +539,6 @@ namespace HRS.Infrastructure.Migrations
                         .HasForeignKey("PageId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("ApplicationUser");
 
                     b.Navigation("GroupRule");
 

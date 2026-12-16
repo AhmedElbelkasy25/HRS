@@ -10,5 +10,7 @@ namespace HRS.Domain.Models
         public string? FullName { get; set; }
         public string UserType { get; set; } = string.Empty;
         public string? Address { get; set; } = string.Empty;
+        public int? GroupRuleId { get; set; }
+        public GroupRule? GroupRule { get; set; }
     }
 }

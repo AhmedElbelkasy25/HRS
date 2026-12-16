@@ -133,6 +133,7 @@ namespace HRS.Infrastructure.Migrations
                     FullName = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     UserType = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Address = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    GroupRuleId = table.Column<int>(type: "int", nullable: true),
                     Discriminator = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
                     Gender = table.Column<int>(type: "int", nullable: true),
                     Nationality = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -160,6 +161,41 @@ namespace HRS.Infrastructure.Migrations
                         name: "FK_AspNetUsers_Departments_DepartmentId",
                         column: x => x.DepartmentId,
                         principalTable: "Departments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_AspNetUsers_GroupRules_GroupRuleId",
+                        column: x => x.GroupRuleId,
+                        principalTable: "GroupRules",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "GroupPageRules",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CanAdd = table.Column<bool>(type: "bit", nullable: false),
+                    CanDelete = table.Column<bool>(type: "bit", nullable: false),
+                    CanView = table.Column<bool>(type: "bit", nullable: false),
+                    CanEdit = table.Column<bool>(type: "bit", nullable: false),
+                    GroupRuleId = table.Column<int>(type: "int", nullable: false),
+                    PageId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_GroupPageRules", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_GroupPageRules_GroupRules_GroupRuleId",
+                        column: x => x.GroupRuleId,
+                        principalTable: "GroupRules",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_GroupPageRules_Pages_PageId",
+                        column: x => x.PageId,
+                        principalTable: "Pages",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -272,43 +308,6 @@ namespace HRS.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "GroupPageRules",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    CanAdd = table.Column<bool>(type: "bit", nullable: false),
-                    CanDelete = table.Column<bool>(type: "bit", nullable: false),
-                    CanView = table.Column<bool>(type: "bit", nullable: false),
-                    CanEdit = table.Column<bool>(type: "bit", nullable: false),
-                    ApplicationUserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    GroupRuleId = table.Column<int>(type: "int", nullable: false),
-                    PageId = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_GroupPageRules", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_GroupPageRules_AspNetUsers_ApplicationUserId",
-                        column: x => x.ApplicationUserId,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_GroupPageRules_GroupRules_GroupRuleId",
-                        column: x => x.GroupRuleId,
-                        principalTable: "GroupRules",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_GroupPageRules_Pages_PageId",
-                        column: x => x.PageId,
-                        principalTable: "Pages",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Salaries",
                 columns: table => new
                 {
@@ -395,6 +394,11 @@ namespace HRS.Infrastructure.Migrations
                 column: "DepartmentId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_AspNetUsers_GroupRuleId",
+                table: "AspNetUsers",
+                column: "GroupRuleId");
+
+            migrationBuilder.CreateIndex(
                 name: "UserNameIndex",
                 table: "AspNetUsers",
                 column: "NormalizedUserName",
@@ -405,11 +409,6 @@ namespace HRS.Infrastructure.Migrations
                 name: "IX_DailyReports_EmployeeId",
                 table: "DailyReports",
                 column: "EmployeeId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_GroupPageRules_ApplicationUserId",
-                table: "GroupPageRules",
-                column: "ApplicationUserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_GroupPageRules_GroupRuleId",
@@ -476,9 +475,6 @@ namespace HRS.Infrastructure.Migrations
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
-                name: "GroupRules");
-
-            migrationBuilder.DropTable(
                 name: "Pages");
 
             migrationBuilder.DropTable(
@@ -486,6 +482,9 @@ namespace HRS.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "Departments");
+
+            migrationBuilder.DropTable(
+                name: "GroupRules");
         }
     }
 }
