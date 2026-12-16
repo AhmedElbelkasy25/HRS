@@ -1,0 +1,34 @@
+@model SalarySlipVm
+@{
+    ViewData["Title"] = "Salary slip";
+    var month = System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(Model.Month);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <h1>Salary slip</h1>
+    <div>
+        <button type="button" class="btn btn-primary" data-print>Print</button>
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-month="@Model.Month" asp-route-year="@Model.Year">Back</a>
+    </div>
+</div>
+
+<div class="salary-slip">
+    <h4>Human resources system</h4>
+    <p class="mb-1"><strong>Employee:</strong> @Model.EmployeeName</p>
+    <p class="mb-1"><strong>Department:</strong> @Model.Department</p>
+    <p class="mb-1"><strong>Period:</strong> @month @Model.Year</p>
+    <p class="mb-3"><strong>Hiring date:</strong> @Model.HiringDate.ToString("yyyy-MM-dd")</p>
+
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr><th style="width: 60%;">Basic salary</th><td>@Model.BasicSalary.ToString("N2")</td></tr>
+            <tr><th>Attendance days</th><td>@Model.AttendanceDays</td></tr>
+            <tr><th>Absence days</th><td>@Model.AbsenceDays</td></tr>
+            <tr><th>Extra hours</th><td>@Model.ExtraHours</td></tr>
+            <tr><th>Deducted hours</th><td>@Model.DeductedHours</td></tr>
+            <tr><th>Bonus</th><td>@Model.BonusMoney.ToString("N2")</td></tr>
+            <tr><th>Deduction</th><td>@Model.DeductedMoney.ToString("N2")</td></tr>
+            <tr><th>Net salary</th><td><strong>@Model.NetSalary.ToString("N2")</strong></td></tr>
+        </tbody>
+    </table>
+</div>

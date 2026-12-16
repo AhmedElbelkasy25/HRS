@@ -1,16 +1,15 @@
-﻿using HRS.Domain.Models;
+using HRS.Domain.Constants;
+using HRS.Domain.Enums;
+using HRS.Domain.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace HRS.Infrastructure.Data
 {
     public static class DbInitializer
     {
-        public const string HrRole = "Hr";
-        public const string UserRole = "User";
+        public const string HrRole = Roles.Hr;
+        public const string UserRole = Roles.User;
 
         public static async Task InitializeAsync(
             ApplicationDbContext context,
@@ -61,6 +60,63 @@ namespace HRS.Infrastructure.Data
                     await userManager.AddToRoleAsync(admin, HrRole);
                 }
             }
+
+            await SeedPagesAsync(context);
+            await SeedDepartmentsAsync(context);
+            await SeedConfigurationAsync(context);
+        }
+
+        private static async Task SeedPagesAsync(ApplicationDbContext context)
+        {
+            var existing = await context.Pages.Select(p => p.Name).ToListAsync();
+
+            foreach (var page in Pages.All)
+            {
+                if (!existing.Contains(page))
+                {
+                    context.Pages.Add(new Page { Name = page });
+                }
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        private static async Task SeedDepartmentsAsync(ApplicationDbContext context)
+        {
+            string[] departments = ["Development", "Sales", "Finance", "Human resources"];
+            var existing = await context.Departments.Select(d => d.Name).ToListAsync();
+
+            foreach (var department in departments)
+            {
+                if (!existing.Contains(department))
+                {
+                    context.Departments.Add(new Department { Name = department });
+                }
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        private static async Task SeedConfigurationAsync(ApplicationDbContext context)
+        {
+            if (!await context.GeneralConfigurations.AnyAsync())
+            {
+                context.GeneralConfigurations.Add(new GeneralConfiguration
+                {
+                    Name = "General",
+                    ExtraHourMultiplier = 2,
+                    DeductionHourMultiplier = 2
+                });
+            }
+
+            if (!await context.WeeklyVacations.AnyAsync())
+            {
+                context.WeeklyVacations.AddRange(
+                    new WeeklyVacation { Day = WeekDays.Friday },
+                    new WeeklyVacation { Day = WeekDays.Saturday });
+            }
+
+            await context.SaveChangesAsync();
         }
     }
 }

@@ -1,7 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.AspNetCore.Identity;
 
 namespace HRS.Domain.Models
 {
@@ -10,6 +7,7 @@ namespace HRS.Domain.Models
         public string? FullName { get; set; }
         public string UserType { get; set; } = string.Empty;
         public string? Address { get; set; } = string.Empty;
+
         public int? GroupRuleId { get; set; }
         public GroupRule? GroupRule { get; set; }
     }
