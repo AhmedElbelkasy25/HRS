@@ -39,7 +39,7 @@ namespace HRS.Application.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Loading the official vacations failed");
-                return (false, "Something went wrong while loading the official vacations", new OfficialVacationListVm { Year = year ?? DateTime.Today.Year });
+                return (false, "حدث خطأ أثناء تحميل الإجازات الرسمية", new OfficialVacationListVm { Year = year ?? DateTime.Today.Year });
             }
         }
 
@@ -49,12 +49,12 @@ namespace HRS.Application.Services
             {
                 if (string.IsNullOrWhiteSpace(model.Name))
                 {
-                    return (false, "Please enter the vacation name", null);
+                    return (false, "من فضلك ادخل اسم الإجازة", null);
                 }
 
                 if (model.Date is null)
                 {
-                    return (false, "Please enter the vacation date", null);
+                    return (false, "من فضلك ادخل تاريخ الإجازة", null);
                 }
 
                 var date = model.Date.Value.Date;
@@ -65,7 +65,7 @@ namespace HRS.Application.Services
 
                 if (duplicate is not null)
                 {
-                    return (false, "This date is already added as an official vacation", null);
+                    return (false, "هذا التاريخ مضاف بالفعل كإجازة رسمية", null);
                 }
 
                 if (model.Id > 0)
@@ -74,25 +74,25 @@ namespace HRS.Application.Services
 
                     if (vacation is null)
                     {
-                        return (false, "Vacation not found", null);
+                        return (false, "الإجازة غير موجودة", null);
                     }
 
                     vacation.Name = model.Name.Trim();
                     vacation.Date = date;
                     await unitOfWork.OfficialVacations.EditAsync(vacation);
 
-                    return (true, "Vacation updated successfully", vacation.Id);
+                    return (true, "تم تعديل الإجازة بنجاح", vacation.Id);
                 }
 
                 var newVacation = new OfficialVacation { Name = model.Name.Trim(), Date = date };
                 await unitOfWork.OfficialVacations.CreateAsync(newVacation);
 
-                return (true, "Vacation added successfully", newVacation.Id);
+                return (true, "تم إضافة الإجازة بنجاح", newVacation.Id);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Saving the official vacation {Name} failed", model.Name);
-                return (false, "Something went wrong while saving the vacation", null);
+                return (false, "حدث خطأ أثناء حفظ الإجازة", null);
             }
         }
 
@@ -104,17 +104,17 @@ namespace HRS.Application.Services
 
                 if (vacation is null)
                 {
-                    return (false, "Vacation not found");
+                    return (false, "الإجازة غير موجودة");
                 }
 
                 await unitOfWork.OfficialVacations.DeleteAsync(vacation);
 
-                return (true, "Vacation deleted successfully");
+                return (true, "تم حذف الإجازة بنجاح");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Deleting the official vacation {VacationId} failed", id);
-                return (false, "Something went wrong while deleting the vacation");
+                return (false, "حدث خطأ أثناء حذف الإجازة");
             }
         }
     }

@@ -1,47 +1,59 @@
 @model DailyReportFormVm
 @{
-    ViewData["Title"] = Model.IsEdit ? "Edit attendance" : "Add attendance";
+    ViewData["Title"] = Model.IsEdit ? "تعديل سجل حضور" : "إضافة سجل حضور";
     var action = Model.IsEdit ? "Edit" : "Create";
+    var selected = Model.Employees.FirstOrDefault(employee => employee.Id == Model.EmployeeId);
 }
 
-<h1>@ViewData["Title"]</h1>
-
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="@action" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
-            <input type="hidden" asp-for="Id" />
-
-            <div class="mb-3">
-                <label asp-for="EmployeeId" class="form-label"></label>
-                <select asp-for="EmployeeId" class="form-select"
-                        asp-items="@(new SelectList(Model.Employees, nameof(StringOptionVm.Id), nameof(StringOptionVm.Name)))">
-                    <option value="">Select employee</option>
-                </select>
-                <span asp-validation-for="EmployeeId" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Date" class="form-label"></label>
-                <input asp-for="Date" type="date" class="form-control" />
-                <span asp-validation-for="Date" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="ArrivalTime" class="form-label"></label>
-                <input asp-for="ArrivalTime" type="time" class="form-control" />
-                <span asp-validation-for="ArrivalTime" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="DepartureTime" class="form-label"></label>
-                <input asp-for="DepartureTime" type="time" class="form-control" />
-                <span asp-validation-for="DepartureTime" class="text-danger"></span>
-            </div>
-
-            <button type="submit" class="btn btn-primary" data-confirm="Save this record?">Save</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
-        </form>
+<div class="hrs-page-head">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="hrs-subtitle">ابحث عن الموظف بالاسم ثم أدخل مواعيد الحضور والانصراف.</p>
     </div>
+</div>
+
+<div class="hrs-card" style="max-width: 640px;">
+    <form asp-action="@action" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="EmployeeId" class="form-label">الموظف</label>
+            <partial name="_EmployeeSelect" model="@(new HRS.Models.EmployeeSelectVm
+                     {
+                         Name = "EmployeeId",
+                         SelectedId = Model.EmployeeId,
+                         SelectedText = selected?.Name,
+                         Url = Url.Action("Lookup", "Employees")
+                     })" />
+            <span asp-validation-for="EmployeeId" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Date" class="form-label">التاريخ</label>
+            <input asp-for="Date" type="date" class="form-control" />
+            <span asp-validation-for="Date" class="text-danger small"></span>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="ArrivalTime" class="form-label">موعد الحضور</label>
+                <input asp-for="ArrivalTime" type="time" class="form-control" />
+                <span asp-validation-for="ArrivalTime" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DepartureTime" class="form-label">موعد الانصراف</label>
+                <input asp-for="DepartureTime" type="time" class="form-control" />
+                <span asp-validation-for="DepartureTime" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary" data-confirm="هل تريد حفظ هذا السجل؟">حفظ</button>
+            <a class="btn btn-light" asp-action="Index">إلغاء</a>
+        </div>
+    </form>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/employee-select.js" asp-append-version="true"></script>
 }

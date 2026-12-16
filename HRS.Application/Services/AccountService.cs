@@ -35,12 +35,12 @@ namespace HRS.Application.Services
 
                 if (result.Succeeded)
                 {
-                    return (true, "Logged in successfully", user);
+                    return (true, "تم تسجيل الدخول بنجاح", user);
                 }
 
                 if (result.IsLockedOut)
                 {
-                    return (false, "This account is locked, please try again later", null);
+                    return (false, "الحساب مغلق، حاول مرة أخرى لاحقاً", null);
                 }
 
                 return (false, "من فضلك ادخل كلمة مرور صالحة", null);
@@ -48,7 +48,7 @@ namespace HRS.Application.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Login failed for {UserName}", model.EmailOrUserName);
-                return (false, "Something went wrong, please try again", null);
+                return (false, "حدث خطأ، حاول مرة أخرى", null);
             }
         }
 
@@ -86,7 +86,7 @@ namespace HRS.Application.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Loading the users failed");
-                return (false, "Something went wrong while loading the users", []);
+                return (false, "حدث خطأ أثناء تحميل المستخدمين", []);
             }
         }
 
@@ -101,7 +101,7 @@ namespace HRS.Application.Services
 
             if (user is null)
             {
-                return (false, "User not found", null);
+                return (false, "المستخدم غير موجود", null);
             }
 
             var form = new UserFormVm
@@ -125,17 +125,17 @@ namespace HRS.Application.Services
             {
                 if (string.IsNullOrWhiteSpace(model.Password))
                 {
-                    return (false, "Please enter a password", null);
+                    return (false, "من فضلك ادخل كلمة المرور", null);
                 }
 
                 if (await userManager.FindByNameAsync(model.UserName) is not null)
                 {
-                    return (false, "This username is already used", null);
+                    return (false, "اسم المستخدم مستخدم بالفعل", null);
                 }
 
                 if (await userManager.FindByEmailAsync(model.Email) is not null)
                 {
-                    return (false, "This email is already used", null);
+                    return (false, "البريد الإلكتروني مستخدم بالفعل", null);
                 }
 
                 var user = new ApplicationUser
@@ -159,12 +159,12 @@ namespace HRS.Application.Services
 
                 await userManager.AddToRoleAsync(user, Roles.User);
 
-                return (true, "User added successfully", user.Id);
+                return (true, "تم إضافة المستخدم بنجاح", user.Id);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Creating the user {UserName} failed", model.UserName);
-                return (false, "Something went wrong while saving the user", null);
+                return (false, "حدث خطأ أثناء حفظ المستخدم", null);
             }
         }
 
@@ -174,28 +174,28 @@ namespace HRS.Application.Services
             {
                 if (string.IsNullOrEmpty(model.Id))
                 {
-                    return (false, "User not found");
+                    return (false, "المستخدم غير موجود");
                 }
 
                 var user = await userManager.FindByIdAsync(model.Id);
 
                 if (user is null)
                 {
-                    return (false, "User not found");
+                    return (false, "المستخدم غير موجود");
                 }
 
                 var sameName = await userManager.FindByNameAsync(model.UserName);
 
                 if (sameName is not null && sameName.Id != user.Id)
                 {
-                    return (false, "This username is already used");
+                    return (false, "اسم المستخدم مستخدم بالفعل");
                 }
 
                 var sameEmail = await userManager.FindByEmailAsync(model.Email);
 
                 if (sameEmail is not null && sameEmail.Id != user.Id)
                 {
-                    return (false, "This email is already used");
+                    return (false, "البريد الإلكتروني مستخدم بالفعل");
                 }
 
                 user.FullName = model.FullName.Trim();
@@ -235,12 +235,12 @@ namespace HRS.Application.Services
                     }
                 }
 
-                return (true, "User updated successfully");
+                return (true, "تم تعديل بيانات المستخدم بنجاح");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Updating the user {UserId} failed", model.Id);
-                return (false, "Something went wrong while saving the user");
+                return (false, "حدث خطأ أثناء حفظ المستخدم");
             }
         }
 
@@ -252,12 +252,12 @@ namespace HRS.Application.Services
 
                 if (user is null)
                 {
-                    return (false, "User not found");
+                    return (false, "المستخدم غير موجود");
                 }
 
                 if (await userManager.IsInRoleAsync(user, Roles.Hr))
                 {
-                    return (false, "The HR account cannot be deleted");
+                    return (false, "لا يمكن حذف حساب الموارد البشرية");
                 }
 
                 var result = await userManager.DeleteAsync(user);
@@ -267,12 +267,12 @@ namespace HRS.Application.Services
                     return (false, string.Join(", ", result.Errors.Select(e => e.Description)));
                 }
 
-                return (true, "User deleted successfully");
+                return (true, "تم حذف المستخدم بنجاح");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Deleting the user {UserId} failed", id);
-                return (false, "Something went wrong while deleting the user");
+                return (false, "حدث خطأ أثناء حذف المستخدم");
             }
         }
 

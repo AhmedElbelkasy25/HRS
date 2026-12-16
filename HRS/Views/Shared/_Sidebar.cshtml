@@ -1,0 +1,70 @@
+@inject HRS.Application.IServices.IPermissionService PermissionService
+@{
+    var userName = User.Identity?.Name;
+    var visible = new Dictionary<string, bool>();
+
+    foreach (var item in NavMenu.All)
+    {
+        visible[item.Page] = await PermissionService.CanAsync(userName, item.Page, PageAction.View);
+    }
+
+    var currentController = ViewContext.RouteData.Values["controller"] as string ?? string.Empty;
+    string Active(NavItem item) => string.Equals(currentController, item.Controller, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
+<aside id="sidebar" class="sidebar">
+    <div class="logo-area">
+        <a asp-controller="Home" asp-action="Index" class="d-inline-flex align-items-center text-decoration-none">
+            <span class="icon-shape icon-md bg-primary text-white rounded-2">
+                <i class="ti ti-building-community fs-4"></i>
+            </span>
+            <span class="logo-text ms-2 fw-bold text-body">الموارد البشرية</span>
+        </a>
+    </div>
+
+    <ul class="nav flex-column">
+        <li class="px-4 py-2"><small class="nav-text">الرئيسية</small></li>
+        <li>
+            <a class="nav-link @(currentController.Equals("Home", StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty)" asp-controller="Home" asp-action="Index">
+                <i class="ti ti-home"></i><span class="nav-text">لوحة التحكم</span>
+            </a>
+        </li>
+
+        @if (NavMenu.HumanResources.Any(item => visible[item.Page]))
+        {
+            <li class="px-4 pt-4 pb-2"><small class="nav-text">الموارد البشرية</small></li>
+
+            foreach (var item in NavMenu.HumanResources)
+            {
+                if (!visible[item.Page])
+                {
+                    continue;
+                }
+
+                <li>
+                    <a class="nav-link @Active(item)" asp-controller="@item.Controller" asp-action="Index">
+                        <i class="ti @item.Icon"></i><span class="nav-text">@item.Label</span>
+                    </a>
+                </li>
+            }
+        }
+
+        @if (NavMenu.Administration.Any(item => visible[item.Page]))
+        {
+            <li class="px-4 pt-4 pb-2"><small class="nav-text">الإدارة</small></li>
+
+            foreach (var item in NavMenu.Administration)
+            {
+                if (!visible[item.Page])
+                {
+                    continue;
+                }
+
+                <li>
+                    <a class="nav-link @Active(item)" asp-controller="@item.Controller" asp-action="Index">
+                        <i class="ti @item.Icon"></i><span class="nav-text">@item.Label</span>
+                    </a>
+                </li>
+            }
+        }
+    </ul>
+</aside>

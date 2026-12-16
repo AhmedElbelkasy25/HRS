@@ -72,3 +72,11 @@ Infrastructure, Web).
 - Messages the SRS quotes verbatim (login, groups, employees, attendance, salary year)
   are kept in Arabic. The rest of the interface is English, matching the existing views.
 - There is no test project yet; the flows were verified by running the app.
+
+## User interface
+
+The screens are Arabic and right to left, built on the InApp admin theme (MIT, see
+THIRD-PARTY-NOTICES.md). The sidebar only shows the modules the signed in account can view, and
+opening a page directly without permission returns the access denied page. List screens are
+paginated, and the employee pickers on the attendance form and the salary filter search the
+employees by name through `/Employees/Lookup`, which checks permissions on the server.

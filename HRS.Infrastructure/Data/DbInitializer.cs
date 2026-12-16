@@ -83,7 +83,7 @@ namespace HRS.Infrastructure.Data
 
         private static async Task SeedDepartmentsAsync(ApplicationDbContext context)
         {
-            string[] departments = ["Development", "Sales", "Finance", "Human resources"];
+            string[] departments = ["تطوير البرمجيات", "المبيعات", "الحسابات", "الموارد البشرية"];
             var existing = await context.Departments.Select(d => d.Name).ToListAsync();
 
             foreach (var department in departments)

@@ -3,26 +3,65 @@ using HRS.Application.ViewModels;
 using HRS.Authorization;
 using HRS.Domain.Constants;
 using HRS.Domain.Enums;
+using HRS.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HRS.Controllers
 {
     [Authorize]
-    public class EmployeesController(IEmployeeService employeeService) : Controller
+    public class EmployeesController(
+        IEmployeeService employeeService,
+        IPermissionService permissionService) : Controller
     {
+        private const int PageSize = 10;
+
         [Permission(Pages.Employees, PageAction.View)]
-        public async Task<IActionResult> Index(string? search)
+        public async Task<IActionResult> Index(string? search, int page = 1)
         {
             var result = await employeeService.GetEmployeesAsync(search);
-            ViewData["Search"] = search;
 
             if (!result.Success)
             {
                 TempData["Error"] = result.Message;
             }
 
-            return View(result.Employees);
+            var employees = result.Employees ?? [];
+            var pager = PagerVm.Create(page, PageSize, employees.Count, nameof(Index), "Employees", "موظف");
+
+            ViewData["Search"] = search;
+            ViewData["Pager"] = pager;
+
+            return View(employees.Skip((pager.Page - 1) * PageSize).Take(PageSize).ToList());
+        }
+
+        /// <summary>
+        /// Feeds the searchable employee picker. It checks the page permissions itself,
+        /// because a user who can open the attendance or salary screens still needs the names
+        /// without having access to the employees screen.
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> Lookup(string? term)
+        {
+            var userName = User.Identity?.Name;
+
+            var allowed =
+                await permissionService.CanAsync(userName, Pages.Employees, PageAction.View) ||
+                await permissionService.CanAsync(userName, Pages.Attendance, PageAction.View) ||
+                await permissionService.CanAsync(userName, Pages.Salaries, PageAction.View);
+
+            if (!allowed)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden);
+            }
+
+            var result = await employeeService.GetEmployeesAsync(term);
+
+            var options = (result.Employees ?? [])
+                .Take(20)
+                .Select(employee => new { id = employee.Id, text = employee.FullName });
+
+            return Json(options);
         }
 
         [Permission(Pages.Employees, PageAction.Add)]

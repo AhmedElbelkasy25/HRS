@@ -1,7 +1,9 @@
 using HRS.Application.IServices;
+using HRS.Application.ViewModels;
 using HRS.Authorization;
 using HRS.Domain.Constants;
 using HRS.Domain.Enums;
+using HRS.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,8 +12,10 @@ namespace HRS.Controllers
     [Authorize]
     public class DepartmentsController(IDepartmentService departmentService) : Controller
     {
+        private const int PageSize = 10;
+
         [Permission(Pages.Departments, PageAction.View)]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int page = 1)
         {
             var result = await departmentService.GetDepartmentsAsync();
 
@@ -20,7 +24,12 @@ namespace HRS.Controllers
                 TempData["Error"] = result.Message;
             }
 
-            return View(result.Departments);
+            var departments = result.Departments ?? [];
+            var pager = PagerVm.Create(page, PageSize, departments.Count, nameof(Index), "Departments", "قسم");
+
+            ViewData["Pager"] = pager;
+
+            return View(departments.Skip((pager.Page - 1) * PageSize).Take(PageSize).ToList());
         }
 
         [HttpPost]

@@ -56,7 +56,7 @@ namespace HRS.Application.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Loading the employees failed");
-                return (false, "Something went wrong while loading the employees", []);
+                return (false, "حدث خطأ أثناء تحميل الموظفين", []);
             }
         }
 
@@ -77,7 +77,7 @@ namespace HRS.Application.Services
 
             if (employee is null)
             {
-                return (false, "Employee not found", null);
+                return (false, "الموظف غير موجود", null);
             }
 
             form.Id = employee.Id;
@@ -112,17 +112,17 @@ namespace HRS.Application.Services
 
                 if (string.IsNullOrWhiteSpace(model.Password))
                 {
-                    return (false, "Please enter a password", null);
+                    return (false, "من فضلك ادخل كلمة المرور", null);
                 }
 
                 if (await userManager.FindByNameAsync(model.UserName) is not null)
                 {
-                    return (false, "This username is already used", null);
+                    return (false, "اسم المستخدم مستخدم بالفعل", null);
                 }
 
                 if (await userManager.FindByEmailAsync(model.Email) is not null)
                 {
-                    return (false, "This email is already used", null);
+                    return (false, "البريد الإلكتروني مستخدم بالفعل", null);
                 }
 
                 var employee = new Employee
@@ -157,12 +157,12 @@ namespace HRS.Application.Services
 
                 await userManager.AddToRoleAsync(employee, Roles.User);
 
-                return (true, "Employee added successfully", employee.Id);
+                return (true, "تم إضافة الموظف بنجاح", employee.Id);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Creating the employee {UserName} failed", model.UserName);
-                return (false, "Something went wrong while saving the employee", null);
+                return (false, "حدث خطأ أثناء حفظ الموظف", null);
             }
         }
 
@@ -179,7 +179,7 @@ namespace HRS.Application.Services
 
                 if (string.IsNullOrEmpty(model.Id))
                 {
-                    return (false, "Employee not found");
+                    return (false, "الموظف غير موجود");
                 }
 
                 var employee = await unitOfWork.Employees
@@ -189,21 +189,21 @@ namespace HRS.Application.Services
 
                 if (employee is null)
                 {
-                    return (false, "Employee not found");
+                    return (false, "الموظف غير موجود");
                 }
 
                 var sameName = await userManager.FindByNameAsync(model.UserName);
 
                 if (sameName is not null && sameName.Id != employee.Id)
                 {
-                    return (false, "This username is already used");
+                    return (false, "اسم المستخدم مستخدم بالفعل");
                 }
 
                 var sameEmail = await userManager.FindByEmailAsync(model.Email);
 
                 if (sameEmail is not null && sameEmail.Id != employee.Id)
                 {
-                    return (false, "This email is already used");
+                    return (false, "البريد الإلكتروني مستخدم بالفعل");
                 }
 
                 employee.FullName = model.FullName.Trim();
@@ -251,12 +251,12 @@ namespace HRS.Application.Services
                     }
                 }
 
-                return (true, "Employee updated successfully");
+                return (true, "تم تعديل بيانات الموظف بنجاح");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Updating the employee {EmployeeId} failed", model.Id);
-                return (false, "Something went wrong while saving the employee");
+                return (false, "حدث خطأ أثناء حفظ الموظف");
             }
         }
 
@@ -268,7 +268,7 @@ namespace HRS.Application.Services
 
                 if (employee is null)
                 {
-                    return (false, "Employee not found");
+                    return (false, "الموظف غير موجود");
                 }
 
                 var result = await userManager.DeleteAsync(employee);
@@ -278,12 +278,12 @@ namespace HRS.Application.Services
                     return (false, string.Join(", ", result.Errors.Select(e => e.Description)));
                 }
 
-                return (true, "Employee deleted successfully");
+                return (true, "تم حذف الموظف بنجاح");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Deleting the employee {EmployeeId} failed", id);
-                return (false, "Something went wrong while deleting the employee");
+                return (false, "حدث خطأ أثناء حذف الموظف");
             }
         }
 

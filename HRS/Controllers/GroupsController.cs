@@ -3,6 +3,7 @@ using HRS.Application.ViewModels;
 using HRS.Authorization;
 using HRS.Domain.Constants;
 using HRS.Domain.Enums;
+using HRS.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,8 +12,10 @@ namespace HRS.Controllers
     [Authorize]
     public class GroupsController(IGroupService groupService) : Controller
     {
+        private const int PageSize = 10;
+
         [Permission(Pages.Groups, PageAction.View)]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int page = 1)
         {
             var result = await groupService.GetGroupsAsync();
 
@@ -21,7 +24,12 @@ namespace HRS.Controllers
                 TempData["Error"] = result.Message;
             }
 
-            return View(result.Groups);
+            var groups = result.Groups ?? [];
+            var pager = PagerVm.Create(page, PageSize, groups.Count, nameof(Index), "Groups", "مجموعة");
+
+            ViewData["Pager"] = pager;
+
+            return View(groups.Skip((pager.Page - 1) * PageSize).Take(PageSize).ToList());
         }
 
         [Permission(Pages.Groups, PageAction.Add)]

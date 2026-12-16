@@ -1,64 +1,71 @@
 @model UserFormVm
 @{
-    ViewData["Title"] = Model.IsEdit ? "Edit user" : "Add user";
+    ViewData["Title"] = Model.IsEdit ? "تعديل مستخدم" : "إضافة مستخدم";
     var action = Model.IsEdit ? "Edit" : "Create";
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="hrs-page-head">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="hrs-subtitle">حساب المستخدم ومجموعة الصلاحيات الخاصة به.</p>
+    </div>
+</div>
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="@action" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
-            <input type="hidden" asp-for="Id" />
+<div class="hrs-card" style="max-width: 720px;">
+    <form asp-action="@action" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+        <input type="hidden" asp-for="Id" />
 
-            <div class="mb-3">
-                <label asp-for="FullName" class="form-label"></label>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">الاسم بالكامل</label>
                 <input asp-for="FullName" class="form-control" />
-                <span asp-validation-for="FullName" class="text-danger"></span>
+                <span asp-validation-for="FullName" class="text-danger small"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="UserName" class="form-label"></label>
-                <input asp-for="UserName" class="form-control" />
-                <span asp-validation-for="UserName" class="text-danger"></span>
+            <div class="col-md-6">
+                <label asp-for="UserName" class="form-label">اسم المستخدم</label>
+                <input asp-for="UserName" class="form-control" autocomplete="off" />
+                <span asp-validation-for="UserName" class="text-danger small"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label">البريد الإلكتروني</label>
+                <input asp-for="Email" class="form-control" dir="ltr" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="PhoneNumber" class="form-label"></label>
-                <input asp-for="PhoneNumber" class="form-control" />
-                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            <div class="col-md-6">
+                <label asp-for="PhoneNumber" class="form-label">رقم التليفون</label>
+                <input asp-for="PhoneNumber" class="form-control" inputmode="numeric" />
+                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="Address" class="form-label"></label>
+            <div class="col-md-6">
+                <label asp-for="Address" class="form-label">العنوان</label>
                 <input asp-for="Address" class="form-control" />
-                <span asp-validation-for="Address" class="text-danger"></span>
+                <span asp-validation-for="Address" class="text-danger small"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="GroupRuleId" class="form-label"></label>
+            <div class="col-md-6">
+                <label asp-for="GroupRuleId" class="form-label">مجموعة الصلاحيات</label>
                 <select asp-for="GroupRuleId" class="form-select"
                         asp-items="@(new SelectList(Model.Groups, nameof(OptionVm.Id), nameof(OptionVm.Name)))">
-                    <option value="">No group</option>
+                    <option value="">بدون مجموعة</option>
                 </select>
-                <span asp-validation-for="GroupRuleId" class="text-danger"></span>
+                <span asp-validation-for="GroupRuleId" class="text-danger small"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label"></label>
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label">كلمة المرور</label>
                 <input asp-for="Password" class="form-control" autocomplete="new-password" />
-                <span asp-validation-for="Password" class="text-danger"></span>
+                <span asp-validation-for="Password" class="text-danger small"></span>
                 @if (Model.IsEdit)
                 {
-                    <div class="form-text">Leave it empty to keep the current password.</div>
+                    <div class="form-text">اتركها فارغة للإبقاء على كلمة المرور الحالية.</div>
                 }
             </div>
+        </div>
 
-            <button type="submit" class="btn btn-primary" data-confirm="Save this user?">Save</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
-        </form>
-    </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary" data-confirm="هل تريد حفظ بيانات المستخدم؟">حفظ</button>
+            <a class="btn btn-light" asp-action="Index">إلغاء</a>
+        </div>
+    </form>
 </div>
 
 @section Scripts {

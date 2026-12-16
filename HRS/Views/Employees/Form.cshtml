@@ -1,125 +1,120 @@
 @model EmployeeFormVm
 @{
-    ViewData["Title"] = Model.IsEdit ? "Edit employee" : "Add employee";
+    ViewData["Title"] = Model.IsEdit ? "تعديل موظف" : "إضافة موظف";
     var action = Model.IsEdit ? "Edit" : "Create";
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="hrs-page-head">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="hrs-subtitle">كل الحقول مطلوبة.</p>
+    </div>
+</div>
 
 <form asp-action="@action" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
     <input type="hidden" asp-for="Id" />
 
-    <div class="row">
-        <div class="col-md-6">
-            <div class="card mb-3">
-                <div class="card-header">Personal data</div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label asp-for="FullName" class="form-label"></label>
-                        <input asp-for="FullName" class="form-control" />
-                        <span asp-validation-for="FullName" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="Address" class="form-label"></label>
-                        <input asp-for="Address" class="form-control" />
-                        <span asp-validation-for="Address" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="PhoneNumber" class="form-label"></label>
-                        <input asp-for="PhoneNumber" class="form-control" maxlength="11" />
-                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="Gender" class="form-label"></label>
-                        <select asp-for="Gender" class="form-select" asp-items="Html.GetEnumSelectList<EmployeeGender>()">
-                            <option value="">Select gender</option>
-                        </select>
-                        <span asp-validation-for="Gender" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="Nationality" class="form-label"></label>
-                        <input asp-for="Nationality" class="form-control" />
-                        <span asp-validation-for="Nationality" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="BirthDate" class="form-label"></label>
-                        <input asp-for="BirthDate" type="date" class="form-control" />
-                        <span asp-validation-for="BirthDate" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="NationId" class="form-label"></label>
-                        <input asp-for="NationId" class="form-control" maxlength="14" />
-                        <span asp-validation-for="NationId" class="text-danger"></span>
-                    </div>
-                </div>
+    <div class="hrs-card mb-3">
+        <h2>البيانات الشخصية</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">الاسم بالكامل</label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
             </div>
-        </div>
-
-        <div class="col-md-6">
-            <div class="card mb-3">
-                <div class="card-header">Work data</div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label asp-for="DepartmentId" class="form-label"></label>
-                        <select asp-for="DepartmentId" class="form-select"
-                                asp-items="@(new SelectList(Model.Departments, nameof(OptionVm.Id), nameof(OptionVm.Name)))">
-                            <option value="">Select department</option>
-                        </select>
-                        <span asp-validation-for="DepartmentId" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="HiringDate" class="form-label"></label>
-                        <input asp-for="HiringDate" type="date" class="form-control" />
-                        <span asp-validation-for="HiringDate" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="Salary" class="form-label"></label>
-                        <input asp-for="Salary" type="number" step="0.01" class="form-control" />
-                        <span asp-validation-for="Salary" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="ArrivalTime" class="form-label"></label>
-                        <input asp-for="ArrivalTime" type="time" class="form-control" />
-                        <span asp-validation-for="ArrivalTime" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="DepartureTime" class="form-label"></label>
-                        <input asp-for="DepartureTime" type="time" class="form-control" />
-                        <span asp-validation-for="DepartureTime" class="text-danger"></span>
-                    </div>
-                </div>
+            <div class="col-md-6">
+                <label asp-for="Nationality" class="form-label">الجنسية</label>
+                <input asp-for="Nationality" class="form-control" />
+                <span asp-validation-for="Nationality" class="text-danger small"></span>
             </div>
-
-            <div class="card mb-3">
-                <div class="card-header">Login data</div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label asp-for="UserName" class="form-label"></label>
-                        <input asp-for="UserName" class="form-control" />
-                        <span asp-validation-for="UserName" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" />
-                        <span asp-validation-for="Email" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label"></label>
-                        <input asp-for="Password" class="form-control" autocomplete="new-password" />
-                        <span asp-validation-for="Password" class="text-danger"></span>
-                        @if (Model.IsEdit)
-                        {
-                            <div class="form-text">Leave it empty to keep the current password.</div>
-                        }
-                    </div>
-                </div>
+            <div class="col-md-6">
+                <label asp-for="NationId" class="form-label">الرقم القومي</label>
+                <input asp-for="NationId" class="form-control" inputmode="numeric" />
+                <span asp-validation-for="NationId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PhoneNumber" class="form-label">رقم التليفون</label>
+                <input asp-for="PhoneNumber" class="form-control" inputmode="numeric" />
+                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="BirthDate" class="form-label">تاريخ الميلاد</label>
+                <input asp-for="BirthDate" type="date" class="form-control" />
+                <span asp-validation-for="BirthDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Gender" class="form-label">النوع</label>
+                <select asp-for="Gender" class="form-select">
+                    <option value="">اختر النوع</option>
+                    <option value="@((int)EmployeeGender.Male)">ذكر</option>
+                    <option value="@((int)EmployeeGender.Female)">أنثى</option>
+                </select>
+                <span asp-validation-for="Gender" class="text-danger small"></span>
+            </div>
+            <div class="col-md-12">
+                <label asp-for="Address" class="form-label">العنوان</label>
+                <input asp-for="Address" class="form-control" />
+                <span asp-validation-for="Address" class="text-danger small"></span>
             </div>
         </div>
     </div>
 
-    <button type="submit" class="btn btn-primary" data-confirm="Save this employee?">Save</button>
-    <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    <div class="hrs-card mb-3">
+        <h2>بيانات العمل والحساب</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="DepartmentId" class="form-label">القسم</label>
+                <select asp-for="DepartmentId" class="form-select"
+                        asp-items="@(new SelectList(Model.Departments, nameof(OptionVm.Id), nameof(OptionVm.Name)))">
+                    <option value="">اختر القسم</option>
+                </select>
+                <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="HiringDate" class="form-label">تاريخ التعاقد</label>
+                <input asp-for="HiringDate" type="date" class="form-control" />
+                <span asp-validation-for="HiringDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Salary" class="form-label">الراتب</label>
+                <input asp-for="Salary" type="number" step="0.01" min="1" class="form-control" />
+                <span asp-validation-for="Salary" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="ArrivalTime" class="form-label">موعد الحضور</label>
+                <input asp-for="ArrivalTime" type="time" class="form-control" />
+                <span asp-validation-for="ArrivalTime" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="DepartureTime" class="form-label">موعد الانصراف</label>
+                <input asp-for="DepartureTime" type="time" class="form-control" />
+                <span asp-validation-for="DepartureTime" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="UserName" class="form-label">اسم المستخدم</label>
+                <input asp-for="UserName" class="form-control" autocomplete="off" />
+                <span asp-validation-for="UserName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label">البريد الإلكتروني</label>
+                <input asp-for="Email" class="form-control" dir="ltr" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label">كلمة المرور</label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+                @if (Model.IsEdit)
+                {
+                    <div class="form-text">اتركها فارغة للإبقاء على كلمة المرور الحالية.</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" data-confirm="هل تريد حفظ بيانات الموظف؟">حفظ</button>
+    <a class="btn btn-light" asp-action="Index">إلغاء</a>
 </form>
 
 @section Scripts {

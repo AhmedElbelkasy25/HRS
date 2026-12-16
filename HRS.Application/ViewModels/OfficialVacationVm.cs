@@ -6,14 +6,14 @@ namespace HRS.Application.ViewModels
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "This field is required")]
-        [Display(Name = "Name")]
+        [Required(ErrorMessage = "هذا الحقل مطلوب")]
+        [Display(Name = "الاسم")]
         public string Name { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "This field is required")]
+        [Required(ErrorMessage = "هذا الحقل مطلوب")]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
-        [Display(Name = "Date")]
+        [Display(Name = "التاريخ")]
         public DateTime? Date { get; set; }
     }
 

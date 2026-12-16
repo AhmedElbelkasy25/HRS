@@ -23,7 +23,7 @@ namespace HRS.Application.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Loading the departments failed");
-                return (false, "Something went wrong while loading the departments", []);
+                return (false, "حدث خطأ أثناء تحميل الأقسام", []);
             }
         }
 
@@ -35,25 +35,25 @@ namespace HRS.Application.Services
 
                 if (string.IsNullOrWhiteSpace(name))
                 {
-                    return (false, "Please enter the department name", null);
+                    return (false, "من فضلك ادخل اسم القسم", null);
                 }
 
                 var duplicate = await unitOfWork.Departments.GetOneAsync(expression: d => d.Name == name, tracked: false);
 
                 if (duplicate is not null)
                 {
-                    return (false, "This department already exists", null);
+                    return (false, "هذا القسم موجود بالفعل", null);
                 }
 
                 var department = new Department { Name = name };
                 await unitOfWork.Departments.CreateAsync(department);
 
-                return (true, "Department added successfully", department.Id);
+                return (true, "تم إضافة القسم بنجاح", department.Id);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Creating the department {Name} failed", name);
-                return (false, "Something went wrong while saving the department", null);
+                return (false, "حدث خطأ أثناء حفظ القسم", null);
             }
         }
 
@@ -65,24 +65,24 @@ namespace HRS.Application.Services
 
                 if (department is null)
                 {
-                    return (false, "Department not found");
+                    return (false, "القسم غير موجود");
                 }
 
                 var employees = await unitOfWork.Employees.CountAsync(e => e.DepartmentId == id);
 
                 if (employees > 0)
                 {
-                    return (false, "This department has employees, move them first");
+                    return (false, "هذا القسم يحتوي على موظفين، انقلهم أولاً");
                 }
 
                 await unitOfWork.Departments.DeleteAsync(department);
 
-                return (true, "Department deleted successfully");
+                return (true, "تم حذف القسم بنجاح");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Deleting the department {DepartmentId} failed", id);
-                return (false, "Something went wrong while deleting the department");
+                return (false, "حدث خطأ أثناء حذف القسم");
             }
         }
     }

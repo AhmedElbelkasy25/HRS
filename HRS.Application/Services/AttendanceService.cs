@@ -64,7 +64,7 @@ namespace HRS.Application.Services
 
                 if (totalCount == 0)
                 {
-                    return (false, "There is no attendance in this period", empty);
+                    return (false, "لا يوجد حضور في هذه الفترة", empty);
                 }
 
                 var currentPage = page < 1 ? 1 : page;
@@ -98,7 +98,7 @@ namespace HRS.Application.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Searching the attendance failed");
-                return (false, "Something went wrong while searching the attendance", empty);
+                return (false, "حدث خطأ أثناء البحث في الحضور", empty);
             }
         }
 
@@ -115,7 +115,7 @@ namespace HRS.Application.Services
 
             if (report is null)
             {
-                return (false, "Record not found", null);
+                return (false, "السجل غير موجود", null);
             }
 
             form.Id = report.Id;
@@ -133,22 +133,22 @@ namespace HRS.Application.Services
             {
                 if (string.IsNullOrWhiteSpace(model.EmployeeId))
                 {
-                    return (false, "Please select the employee", null);
+                    return (false, "من فضلك اختر الموظف", null);
                 }
 
                 if (model.Date is null)
                 {
-                    return (false, "Please enter a valid date", null);
+                    return (false, "من فضلك ادخل تاريخ صحيح", null);
                 }
 
                 if (model.ArrivalTime is null || model.DepartureTime is null)
                 {
-                    return (false, "Please enter the arrival and departure time", null);
+                    return (false, "من فضلك ادخل مواعيد الحضور والانصراف", null);
                 }
 
                 if (model.ArrivalTime.Value >= model.DepartureTime.Value)
                 {
-                    return (false, "The departure time must be after the arrival time", null);
+                    return (false, "يجب أن يكون وقت الانصراف بعد وقت الحضور", null);
                 }
 
                 var date = model.Date.Value.Date;
@@ -159,7 +159,7 @@ namespace HRS.Application.Services
 
                 if (duplicate is not null)
                 {
-                    return (false, "This employee already has a record on this date", null);
+                    return (false, "يوجد سجل حضور لهذا الموظف في هذا التاريخ بالفعل", null);
                 }
 
                 if (model.Id > 0)
@@ -168,7 +168,7 @@ namespace HRS.Application.Services
 
                     if (report is null)
                     {
-                        return (false, "Record not found", null);
+                        return (false, "السجل غير موجود", null);
                     }
 
                     report.EmployeeId = model.EmployeeId;
@@ -177,7 +177,7 @@ namespace HRS.Application.Services
                     report.DepartureTime = model.DepartureTime.Value;
                     await unitOfWork.DailyReports.EditAsync(report);
 
-                    return (true, "Record updated successfully", report.Id);
+                    return (true, "تم تعديل السجل بنجاح", report.Id);
                 }
 
                 var newReport = new DailyReport
@@ -190,12 +190,12 @@ namespace HRS.Application.Services
 
                 await unitOfWork.DailyReports.CreateAsync(newReport);
 
-                return (true, "Record added successfully", newReport.Id);
+                return (true, "تم إضافة السجل بنجاح", newReport.Id);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Saving the attendance record failed");
-                return (false, "Something went wrong while saving the record", null);
+                return (false, "حدث خطأ أثناء حفظ السجل", null);
             }
         }
 
@@ -207,17 +207,17 @@ namespace HRS.Application.Services
 
                 if (report is null)
                 {
-                    return (false, "Record not found");
+                    return (false, "السجل غير موجود");
                 }
 
                 await unitOfWork.DailyReports.DeleteAsync(report);
 
-                return (true, "Record deleted successfully");
+                return (true, "تم حذف السجل بنجاح");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Deleting the attendance record {ReportId} failed", id);
-                return (false, "Something went wrong while deleting the record");
+                return (false, "حدث خطأ أثناء حذف السجل");
             }
         }
 
@@ -230,7 +230,7 @@ namespace HRS.Application.Services
 
                 if (sheet is null)
                 {
-                    return (false, "The file has no sheets", 0);
+                    return (false, "الملف لا يحتوي على أوراق عمل", 0);
                 }
 
                 var employees = await unitOfWork.Employees.GetQueryable(tracked: false).ToListAsync();
@@ -286,21 +286,21 @@ namespace HRS.Application.Services
 
                 if (reports.Count == 0)
                 {
-                    return (false, "No valid rows were found in the file", 0);
+                    return (false, "لا توجد صفوف صحيحة في الملف", 0);
                 }
 
                 await unitOfWork.DailyReports.CreateAllAsync(reports);
 
                 var message = skipped > 0
-                    ? $"{reports.Count} records imported, {skipped} rows skipped"
-                    : $"{reports.Count} records imported";
+                    ? $"تم استيراد {reports.Count} سجل، وتم تجاهل {skipped} صف"
+                    : $"تم استيراد {reports.Count} سجل";
 
                 return (true, message, reports.Count);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Importing the attendance file failed");
-                return (false, "Something went wrong while reading the file", 0);
+                return (false, "حدث خطأ أثناء قراءة الملف", 0);
             }
         }
 
@@ -316,9 +316,9 @@ namespace HRS.Application.Services
             using var workbook = new XLWorkbook();
             var sheet = workbook.Worksheets.Add("Attendance");
 
-            sheet.Cell(1, 1).Value = "Employee";
-            sheet.Cell(1, 2).Value = "Department";
-            sheet.Cell(1, 3).Value = "Date";
+            sheet.Cell(1, 1).Value = "الموظف";
+            sheet.Cell(1, 2).Value = "القسم";
+            sheet.Cell(1, 3).Value = "التاريخ";
             sheet.Cell(1, 4).Value = "Arrival";
             sheet.Cell(1, 5).Value = "Departure";
 

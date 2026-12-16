@@ -43,7 +43,7 @@ namespace HRS.Application.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Loading the groups failed");
-                return (false, "Something went wrong while loading the groups", []);
+                return (false, "حدث خطأ أثناء تحميل المجموعات", []);
             }
         }
 
@@ -63,7 +63,7 @@ namespace HRS.Application.Services
 
                 if (group is null)
                 {
-                    return (false, "Group not found", null);
+                    return (false, "المجموعة غير موجودة", null);
                 }
 
                 form.Id = group.Id;
@@ -113,7 +113,7 @@ namespace HRS.Application.Services
 
                 if (duplicate is not null)
                 {
-                    return (false, "This group name is already used", null);
+                    return (false, "اسم المجموعة مستخدم بالفعل", null);
                 }
 
                 GroupRule group;
@@ -124,7 +124,7 @@ namespace HRS.Application.Services
 
                     if (existing is null)
                     {
-                        return (false, "Group not found", null);
+                        return (false, "المجموعة غير موجودة", null);
                     }
 
                     existing.Name = model.Name;
@@ -162,12 +162,12 @@ namespace HRS.Application.Services
                     await unitOfWork.GroupPageRules.CreateAllAsync(newRules);
                 }
 
-                return (true, "Group saved successfully", group.Id);
+                return (true, "تم حفظ المجموعة بنجاح", group.Id);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Saving the group {GroupName} failed", model.Name);
-                return (false, "Something went wrong while saving the group", null);
+                return (false, "حدث خطأ أثناء حفظ المجموعة", null);
             }
         }
 
@@ -179,7 +179,7 @@ namespace HRS.Application.Services
 
                 if (group is null)
                 {
-                    return (false, "Group not found");
+                    return (false, "المجموعة غير موجودة");
                 }
 
                 var users = (await unitOfWork.ApplicationUsers.GetAsync(expression: u => u.GroupRuleId == id)).ToList();
@@ -203,12 +203,12 @@ namespace HRS.Application.Services
 
                 await unitOfWork.GroupRules.DeleteAsync(group);
 
-                return (true, "Group deleted successfully");
+                return (true, "تم حذف المجموعة بنجاح");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Deleting the group {GroupId} failed", id);
-                return (false, "Something went wrong while deleting the group");
+                return (false, "حدث خطأ أثناء حذف المجموعة");
             }
         }
     }
