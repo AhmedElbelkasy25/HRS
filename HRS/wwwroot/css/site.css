@@ -150,3 +150,93 @@ body {
         padding: 0;
     }
 }
+
+/* Action feedback toasts (the messages from TempData). */
+.hrs-toast-container {
+    position: fixed;
+    top: 76px;
+    left: 1rem;
+    right: auto;
+    z-index: 1090;
+    width: min(22rem, calc(100vw - 2rem));
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    pointer-events: none;
+}
+
+.hrs-toast {
+    width: 100%;
+    max-width: none;
+    pointer-events: auto;
+    background-color: #fff;
+    border: 1px solid #e9ecef;
+    border-inline-start: 4px solid var(--bs-primary);
+    border-radius: .6rem;
+    box-shadow: 0 .5rem 1.5rem rgba(23, 23, 23, .12);
+}
+
+.hrs-toast .toast-header {
+    gap: .35rem;
+    background-color: transparent;
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.hrs-toast .toast-body {
+    padding-top: .35rem;
+    font-size: .9rem;
+    line-height: 1.6;
+}
+
+.hrs-toast-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.hrs-toast-title {
+    font-size: .9rem;
+}
+
+.hrs-toast-success {
+    border-inline-start-color: var(--bs-success);
+}
+
+.hrs-toast-success .hrs-toast-icon {
+    color: var(--bs-success);
+}
+
+.hrs-toast-info {
+    border-inline-start-color: var(--bs-info);
+}
+
+.hrs-toast-info .hrs-toast-icon {
+    color: var(--bs-info);
+}
+
+.hrs-toast-warning {
+    border-inline-start-color: var(--bs-warning);
+}
+
+.hrs-toast-warning .hrs-toast-icon {
+    color: var(--bs-warning);
+}
+
+.hrs-toast-danger {
+    border-inline-start-color: var(--bs-danger);
+}
+
+.hrs-toast-danger .hrs-toast-icon {
+    color: var(--bs-danger);
+}
+
+@media (max-width: 575.98px) {
+    .hrs-toast-container {
+        top: auto;
+        bottom: 1rem;
+        left: .75rem;
+        right: .75rem;
+        width: auto;
+    }
+}

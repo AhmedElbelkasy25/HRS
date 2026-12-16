@@ -80,3 +80,8 @@ THIRD-PARTY-NOTICES.md). The sidebar only shows the modules the signed in accoun
 opening a page directly without permission returns the access denied page. List screens are
 paginated, and the employee pickers on the attendance form and the salary filter search the
 employees by name through `/Employees/Lookup`, which checks permissions on the server.
+
+The result of an add, edit, delete, import or save shows as a toast in the corner of the
+screen that dismisses itself after a few seconds (`_Messages.cshtml` renders it from
+`TempData`, `wwwroot/js/toast.js` shows and hides it). Field level validation errors stay
+inline under their fields.
