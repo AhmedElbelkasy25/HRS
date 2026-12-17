@@ -172,7 +172,11 @@ namespace HRS.Controllers
             stream.Position = 0;
 
             var result = await attendanceService.ImportAsync(stream);
-            TempData[result.Success ? "Success" : "Error"] = result.Message;
+
+            // A file the import read fine but wrote nothing from is news, not a failure, so it
+            // gets the notice toast instead of the error one.
+            var channel = !result.Success ? "Error" : result.Count == 0 ? "Warning" : "Success";
+            TempData[channel] = result.Message;
 
             return RedirectToAction(nameof(Index));
         }
