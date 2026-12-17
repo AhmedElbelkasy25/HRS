@@ -268,11 +268,14 @@ namespace HRS.Application.Services
                 using var workbook = new XLWorkbook();
                 var sheet = workbook.Worksheets.Add("Attendance");
 
+                // The first four columns are the ones the import reads, in the same order it
+                // reads them, so an exported file can be imported back unchanged. The
+                // department is a display-only column the import does not need, so it follows.
                 sheet.Cell(1, 1).Value = "الموظف";
-                sheet.Cell(1, 2).Value = "القسم";
-                sheet.Cell(1, 3).Value = "التاريخ";
-                sheet.Cell(1, 4).Value = "Arrival";
-                sheet.Cell(1, 5).Value = "Departure";
+                sheet.Cell(1, 2).Value = "التاريخ";
+                sheet.Cell(1, 3).Value = "Arrival";
+                sheet.Cell(1, 4).Value = "Departure";
+                sheet.Cell(1, 5).Value = "القسم";
 
                 var header = sheet.Range(1, 1, 1, 5);
                 header.Style.Font.Bold = true;
@@ -282,12 +285,12 @@ namespace HRS.Application.Services
                 foreach (var row in rows)
                 {
                     sheet.Cell(rowIndex, 1).Value = row.EmployeeName;
-                    sheet.Cell(rowIndex, 2).Value = row.DepartmentName;
-                    sheet.Cell(rowIndex, 3).Value = row.Date.ToString("yyyy-MM-dd");
-                    sheet.Cell(rowIndex, 4).Value = row.ArrivalTime;
-                    sheet.Cell(rowIndex, 5).Value = row.DepartureTime;
+                    sheet.Cell(rowIndex, 2).Value = row.Date.ToString("yyyy-MM-dd");
+                    sheet.Cell(rowIndex, 3).Value = row.ArrivalTime;
+                    sheet.Cell(rowIndex, 4).Value = row.DepartureTime;
+                    sheet.Cell(rowIndex, 5).Value = row.DepartmentName;
+                    sheet.Cell(rowIndex, 3).Style.DateFormat.Format = "h:mm AM/PM";
                     sheet.Cell(rowIndex, 4).Style.DateFormat.Format = "h:mm AM/PM";
-                    sheet.Cell(rowIndex, 5).Style.DateFormat.Format = "h:mm AM/PM";
                     rowIndex++;
                 }
 
