@@ -172,7 +172,9 @@ namespace HRS.Controllers
             stream.Position = 0;
 
             var result = await attendanceService.ImportAsync(stream);
-            TempData[result.Success ? "Success" : "Error"] = result.Message;
+
+            var channel = !result.Success ? "Error" : result.Count == 0 ? "Warning" : "Success";
+            TempData[channel] = result.Message;
 
             return RedirectToAction(nameof(Index));
         }

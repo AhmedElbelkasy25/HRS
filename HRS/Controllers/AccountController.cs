@@ -26,7 +26,7 @@ namespace HRS.Controllers
                 return View(model);
             }
 
-            var result = await accountService.LoginAsync(model);
+            var result = await accountService.LoginAsync(model, ClientAddress());
 
             if (!result.Success)
             {
@@ -58,6 +58,11 @@ namespace HRS.Controllers
         public IActionResult AccessDenied()
         {
             return View();
+        }
+
+        private string ClientAddress()
+        {
+            return HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         }
     }
 }

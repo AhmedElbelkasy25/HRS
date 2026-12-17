@@ -5,7 +5,7 @@ namespace HRS.Application.IServices
 {
     public interface IAccountService
     {
-        Task<(bool Success, IReadOnlyList<string> Messages, ApplicationUser? User)> LoginAsync(LoginVM model);
+        Task<(bool Success, IReadOnlyList<string> Messages, ApplicationUser? User)> LoginAsync(LoginVM model, string address);
         Task LogoutAsync();
         Task<(bool Success, string Message, PagedResultVm<UserListVm> Users)> GetUsersAsync(int page, int pageSize);
         Task<(bool Success, string Message, UserFormVm? Form)> GetUserFormAsync(string id);

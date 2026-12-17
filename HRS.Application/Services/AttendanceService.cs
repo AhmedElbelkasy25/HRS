@@ -178,6 +178,8 @@ namespace HRS.Application.Services
 
                 var reports = new List<DailyReport>();
                 var skipped = 0;
+                var invalid = 0;
+                var duplicates = 0;
 
                 foreach (var row in sheet.RowsUsed().Skip(1))
                 {
@@ -197,12 +199,14 @@ namespace HRS.Application.Services
                         !TryReadTime(row.Cell(3), out var arrival) || !TryReadTime(row.Cell(4), out var departure))
                     {
                         skipped++;
+                        invalid++;
                         continue;
                     }
 
                     if (arrival >= departure)
                     {
                         skipped++;
+                        invalid++;
                         continue;
                     }
 
@@ -212,6 +216,7 @@ namespace HRS.Application.Services
                         reports.Any(r => r.EmployeeId == employee.Id && r.Date == day))
                     {
                         skipped++;
+                        duplicates++;
                         continue;
                     }
 
@@ -226,6 +231,11 @@ namespace HRS.Application.Services
 
                 if (reports.Count == 0)
                 {
+                    if (duplicates > 0 && invalid == 0)
+                    {
+                        return (true, "كل الصفوف موجودة بالفعل، لم يتم استيراد سجلات جديدة", 0);
+                    }
+
                     return (false, "لا توجد صفوف صحيحة في الملف", 0);
                 }
 
