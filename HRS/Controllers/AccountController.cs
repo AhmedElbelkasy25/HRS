@@ -26,7 +26,7 @@ namespace HRS.Controllers
                 return View(model);
             }
 
-            var result = await accountService.LoginAsync(model);
+            var result = await accountService.LoginAsync(model, ClientAddress());
 
             if (!result.Success)
             {
@@ -58,6 +58,13 @@ namespace HRS.Controllers
         public IActionResult AccessDenied()
         {
             return View();
+        }
+
+        // RemoteIpAddress is the visitor's own address here: the app runs without a reverse
+        // proxy in front of it, so there is no forwarded header to read instead.
+        private string ClientAddress()
+        {
+            return HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         }
     }
 }

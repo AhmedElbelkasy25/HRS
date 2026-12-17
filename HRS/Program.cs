@@ -4,6 +4,7 @@ using HRS.Application.Services;
 using HRS.Domain.Models;
 using HRS.Infrastructure.Data;
 using HRS.Infrastructure.Repositories;
+using HRS.Middleware;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,6 +34,8 @@ namespace HRS
                 options.LoginPath = "/Account/Login";
                 options.AccessDeniedPath = "/Account/AccessDenied";
             });
+
+            builder.Services.AddSingleton<IRateLimitService, RateLimitService>();
 
             builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -98,6 +101,10 @@ namespace HRS
             }
 
             app.UseHttpsRedirection();
+
+            // Before anything else answers, so a flood is stopped before it reaches a controller.
+            app.UseMiddleware<RequestBurstMiddleware>();
+
             app.UseRouting();
 
             app.UseAuthentication();

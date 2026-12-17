@@ -14,6 +14,7 @@ namespace HRS.Application.Services
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         IUnitOfWork unitOfWork,
+        IRateLimitService rateLimitService,
         ILogger<AccountService> logger) : IAccountService
     {
         private static readonly string[] InvalidCredentials =
@@ -22,10 +23,17 @@ namespace HRS.Application.Services
             "من فضلك ادخل كلمة مرور صالحة"
         ];
 
-        public async Task<(bool Success, IReadOnlyList<string> Messages, ApplicationUser? User)> LoginAsync(LoginVM model)
+        public async Task<(bool Success, IReadOnlyList<string> Messages, ApplicationUser? User)> LoginAsync(LoginVM model, string address)
         {
             try
             {
+                // The ban is checked before anything else, so a stopped pair is refused even
+                // with the right password, and nothing about the account is looked up.
+                if (rateLimitService.SignInBanRemaining(address, model.EmailOrUserName) is { } banned)
+                {
+                    return (false, [BannedMessage(banned)], null);
+                }
+
                 var user = await userManager.FindByNameAsync(model.EmailOrUserName);
 
                 if (user is null)
@@ -37,13 +45,14 @@ namespace HRS.Application.Services
                 // two sentences together. The two cases are not told apart on purpose.
                 if (user is null)
                 {
-                    return (false, InvalidCredentials, null);
+                    return (false, FailureMessages(address, model.EmailOrUserName), null);
                 }
 
                 var result = await signInManager.PasswordSignInAsync(user, model.Password, false, false);
 
                 if (result.Succeeded)
                 {
+                    rateLimitService.RegisterSuccessfulSignIn(address, model.EmailOrUserName);
                     return (true, [], user);
                 }
 
@@ -52,13 +61,31 @@ namespace HRS.Application.Services
                     return (false, ["الحساب مغلق، حاول مرة أخرى لاحقاً"], null);
                 }
 
-                return (false, InvalidCredentials, null);
+                return (false, FailureMessages(address, model.EmailOrUserName), null);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Login failed for {UserName}", model.EmailOrUserName);
                 return (false, ["حدث خطأ، حاول مرة أخرى"], null);
             }
+        }
+
+        // A failed attempt is counted first. The attempt that fills the count reports the ban
+        // instead of the two sentences, because that is the news the person needs.
+        private IReadOnlyList<string> FailureMessages(string address, string userName)
+        {
+            return rateLimitService.RegisterFailedSignIn(address, userName) is { } banned
+                ? [BannedMessage(banned)]
+                : InvalidCredentials;
+        }
+
+        private static string BannedMessage(TimeSpan remaining)
+        {
+            var minutes = Math.Max(1, (int)Math.Ceiling(remaining.TotalMinutes));
+
+            return minutes == 1
+                ? "محاولات دخول خاطئة كثيرة، تم إيقاف تسجيل الدخول لمدة دقيقة واحدة. حاول مرة أخرى بعدها."
+                : $"محاولات دخول خاطئة كثيرة، تم إيقاف تسجيل الدخول لمدة {minutes} دقائق. حاول مرة أخرى بعدها.";
         }
 
         public async Task LogoutAsync()
