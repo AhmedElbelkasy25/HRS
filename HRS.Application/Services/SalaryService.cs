@@ -26,45 +26,10 @@ namespace HRS.Application.Services
             {
                 model.Employees = await GetEmployeeOptionsAsync();
 
-                var query = unitOfWork.Salaries
-                    .GetQueryable(tracked: false)
-                    .Where(s => s.Month == model.Month && s.Year == model.Year);
-
-                if (!string.IsNullOrEmpty(employeeId))
-                {
-                    query = query.Where(s => s.EmployeeId == employeeId);
-                }
-
-                if (await query.AnyAsync())
-                {
-                    var rows = await query
-                        .OrderBy(s => s.Employee.FullName)
-                        .ThenBy(s => s.Id)
-                        .Select(s => new SalaryRowVm
-                        {
-                            Id = s.Id,
-                            EmployeeId = s.EmployeeId,
-                            EmployeeName = s.Employee.FullName ?? string.Empty,
-                            Department = s.Employee.Department != null ? s.Employee.Department.Name : string.Empty,
-                            BasicSalary = s.Employee.WorkInfo != null ? s.Employee.WorkInfo.Salary : 0,
-                            AttendanceDays = s.AttendanceDays,
-                            AbsenceDays = s.AbsenceDays,
-                            ExtraHours = s.ExtraHours,
-                            DeductedHours = s.DeductedHours,
-                            BonusMoney = s.BonusMoney,
-                            DeductedMoney = s.DeductedMoney,
-                            NetSalary = s.NetSalary
-                        })
-                        .ToPagedResultAsync(page, pageSize);
-
-                    model.Rows = rows.Items;
-                    model.TotalCount = rows.TotalCount;
-                    model.TotalNetSalary = await query.SumAsync(s => s.NetSalary);
-
-                    return (true, string.Empty, model);
-                }
-
                 var calculated = await CalculateAsync(model.Month, model.Year, employeeId);
+
+                await RefreshAsync(model.Month, model.Year, calculated);
+
                 var paged = PagedResultVm<SalaryRowVm>.FromAll(calculated, page, pageSize);
 
                 model.Rows = paged.Items;
@@ -221,11 +186,10 @@ namespace HRS.Application.Services
 
                 foreach (var report in employeeReports)
                 {
-                    var worked = report.DepartureTime - report.ArrivalTime;
-
-                    if (worked > scheduled)
+                    // extra hours are the time worked after the shift end, deduction is lateness and early leave
+                    if (report.DepartureTime > employee.WorkInfo.DepartureTime)
                     {
-                        extraHours += (worked - scheduled).TotalHours;
+                        extraHours += (report.DepartureTime - employee.WorkInfo.DepartureTime).TotalHours;
                     }
 
                     if (report.ArrivalTime > employee.WorkInfo.ArrivalTime)
@@ -256,8 +220,8 @@ namespace HRS.Application.Services
                     BasicSalary = Math.Round(employee.WorkInfo.Salary, 2),
                     AttendanceDays = attendanceDays,
                     AbsenceDays = absenceDays,
-                    ExtraHours = Math.Round(extraHours, 2),
-                    DeductedHours = Math.Round(deductedHours, 2),
+                    ExtraHours = extraHours,
+                    DeductedHours = deductedHours,
                     BonusMoney = Math.Round(bonus, 2),
                     DeductedMoney = Math.Round(deduction, 2),
                     NetSalary = Math.Round(net, 2)
@@ -270,11 +234,9 @@ namespace HRS.Application.Services
         private static int CountWorkingDays(int month, int year, HashSet<int> weeklyDays, HashSet<DateTime> officialDates)
         {
             var daysInMonth = DateTime.DaysInMonth(year, month);
-            var today = DateTime.Today;
-            var lastDay = month == today.Month && year == today.Year ? today.Day : daysInMonth;
             var count = 0;
 
-            for (var day = 1; day <= lastDay; day++)
+            for (var day = 1; day <= daysInMonth; day++)
             {
                 var date = new DateTime(year, month, day);
 
@@ -308,15 +270,63 @@ namespace HRS.Application.Services
             };
         }
 
-        private static void Fill(Salary salary, SalaryRowVm row)
+        private async Task RefreshAsync(int month, int year, List<SalaryRowVm> rows)
         {
+            var stored = (await unitOfWork.Salaries.GetAsync(
+                expression: s => s.Month == month && s.Year == year)).ToList();
+
+            if (stored.Count == 0)
+            {
+                return;
+            }
+
+            var changed = false;
+
+            foreach (var row in rows)
+            {
+                var salary = stored.FirstOrDefault(s => s.EmployeeId == row.EmployeeId);
+
+                if (salary is null)
+                {
+                    continue;
+                }
+
+                row.Id = salary.Id;
+
+                if (Fill(salary, row))
+                {
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                await unitOfWork.CommitAsync();
+            }
+        }
+
+        private static bool Fill(Salary salary, SalaryRowVm row)
+        {
+            if (salary.NetSalary == row.NetSalary &&
+                salary.AttendanceDays == row.AttendanceDays &&
+                salary.AbsenceDays == row.AbsenceDays &&
+                salary.ExtraHours == row.ExtraHours &&
+                salary.DeductedHours == row.DeductedHours &&
+                salary.BonusMoney == row.BonusMoney &&
+                salary.DeductedMoney == row.DeductedMoney)
+            {
+                return false;
+            }
+
             salary.NetSalary = row.NetSalary;
             salary.AttendanceDays = row.AttendanceDays;
             salary.AbsenceDays = row.AbsenceDays;
-            salary.ExtraHours = (int)Math.Round(row.ExtraHours);
-            salary.DeductedHours = (int)Math.Round(row.DeductedHours);
+            salary.ExtraHours = row.ExtraHours;
+            salary.DeductedHours = row.DeductedHours;
             salary.BonusMoney = row.BonusMoney;
             salary.DeductedMoney = row.DeductedMoney;
+
+            return true;
         }
 
         private async Task<List<StringOptionVm>> GetEmployeeOptionsAsync()

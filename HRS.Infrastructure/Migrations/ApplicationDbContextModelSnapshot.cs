@@ -285,8 +285,8 @@ namespace HRS.Infrastructure.Migrations
                     b.Property<double>("BonusMoney")
                         .HasColumnType("float");
 
-                    b.Property<int>("DeductedHours")
-                        .HasColumnType("int");
+                    b.Property<double>("DeductedHours")
+                        .HasColumnType("float");
 
                     b.Property<double>("DeductedMoney")
                         .HasColumnType("float");
@@ -295,8 +295,8 @@ namespace HRS.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("ExtraHours")
-                        .HasColumnType("int");
+                    b.Property<double>("ExtraHours")
+                        .HasColumnType("float");
 
                     b.Property<int>("Month")
                         .HasColumnType("int");

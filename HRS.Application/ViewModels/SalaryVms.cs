@@ -37,8 +37,8 @@ namespace HRS.Application.ViewModels
         public double BasicSalary { get; set; }
         public int AttendanceDays { get; set; }
         public int AbsenceDays { get; set; }
-        public int ExtraHours { get; set; }
-        public int DeductedHours { get; set; }
+        public double ExtraHours { get; set; }
+        public double DeductedHours { get; set; }
         public double BonusMoney { get; set; }
         public double DeductedMoney { get; set; }
         public double NetSalary { get; set; }

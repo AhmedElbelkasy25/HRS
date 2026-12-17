@@ -26,8 +26,8 @@
             <tr><th style="width: 60%;">الراتب الأساسي</th><td>@DisplayNames.Money(Model.BasicSalary)</td></tr>
             <tr><th>أيام الحضور</th><td>@Model.AttendanceDays</td></tr>
             <tr><th>أيام الغياب</th><td>@Model.AbsenceDays</td></tr>
-            <tr><th>ساعات إضافي</th><td>@Model.ExtraHours</td></tr>
-            <tr><th>ساعات خصم</th><td>@Model.DeductedHours</td></tr>
+            <tr><th>ساعات إضافي</th><td>@Model.ExtraHours.ToString("N2")</td></tr>
+            <tr><th>ساعات خصم</th><td>@Model.DeductedHours.ToString("N2")</td></tr>
             <tr><th>إجمالي الإضافي</th><td>@DisplayNames.Money(Model.BonusMoney)</td></tr>
             <tr><th>إجمالي الخصم</th><td>@DisplayNames.Money(Model.DeductedMoney)</td></tr>
             <tr><th>الصافي</th><td><strong>@DisplayNames.Money(Model.NetSalary)</strong></td></tr>
