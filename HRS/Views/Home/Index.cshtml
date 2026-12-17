@@ -1,8 +1,44 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model HRS.Models.DashboardVm
+@{
+    ViewData["Title"] = "لوحة التحكم";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="hrs-page-head">
+    <div>
+        <h1>لوحة التحكم</h1>
+        <p class="hrs-subtitle">نظرة سريعة على الموظفين والحضور والرواتب.</p>
+    </div>
 </div>
+
+@if (Model.Cards.Count == 0)
+{
+    <div class="alert alert-info">لا توجد صفحات متاحة لهذا الحساب. تواصل مع مسؤول الموارد البشرية لتحديد الصلاحيات.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var card in Model.Cards)
+        {
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card hrs-stat h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start gap-3">
+                            <span class="icon-shape icon-md bg-primary bg-opacity-10 text-primary rounded-2">
+                                <i class="ti @card.Icon fs-4"></i>
+                            </span>
+                            <div class="flex-grow-1">
+                                <p class="text-secondary mb-1 small">@card.Label</p>
+                                <h2 class="fs-4 mb-1">@card.Value</h2>
+                                <p class="text-secondary small mb-0">@card.Hint</p>
+                            </div>
+                        </div>
+                        <a class="btn btn-light btn-sm w-100 mt-3" asp-controller="@card.Controller" asp-action="Index">
+                            فتح
+                            <i class="ti ti-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,7 +1,10 @@
 using HRS.Application.IRepositories;
+using HRS.Application.IServices;
+using HRS.Application.Services;
 using HRS.Domain.Models;
 using HRS.Infrastructure.Data;
 using HRS.Infrastructure.Repositories;
+using HRS.Middleware;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,12 +21,34 @@ namespace HRS
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+                {
+                    options.SignIn.RequireConfirmedAccount = false;
+                    options.Password.RequiredLength = 6;
+                })
                 .AddEntityFrameworkStores<ApplicationDbContext>()
                 .AddDefaultTokenProviders();
 
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+            });
+
+            builder.Services.AddSingleton<IRateLimitService, RateLimitService>();
+
             builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            builder.Services.AddScoped<IAccountService, AccountService>();
+            builder.Services.AddScoped<IGroupService, GroupService>();
+            builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+            builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+            builder.Services.AddScoped<ISettingsService, SettingsService>();
+            builder.Services.AddScoped<IOfficialVacationService, OfficialVacationService>();
+            builder.Services.AddScoped<IAttendanceService, AttendanceService>();
+            builder.Services.AddScoped<ISalaryService, SalaryService>();
+            builder.Services.AddScoped<IPermissionService, PermissionService>();
 
             var app = builder.Build();
 
@@ -35,7 +60,32 @@ namespace HRS
                     var context = services.GetRequiredService<ApplicationDbContext>();
                     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
                     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-                    await DbInitializer.InitializeAsync(context, userManager, roleManager);
+                    var logger = services.GetRequiredService<ILogger<Program>>();
+
+                    var adminSection = builder.Configuration.GetSection("BootstrapAdmin");
+                    var adminUserName = adminSection["UserName"];
+                    var adminEmail = adminSection["Email"];
+                    var adminPassword = adminSection["Password"];
+
+                    BootstrapAdmin? bootstrapAdmin = null;
+
+                    if (!string.IsNullOrWhiteSpace(adminUserName) &&
+                        !string.IsNullOrWhiteSpace(adminEmail) &&
+                        !string.IsNullOrWhiteSpace(adminPassword))
+                    {
+                        bootstrapAdmin = new BootstrapAdmin(
+                            adminUserName,
+                            adminEmail,
+                            adminSection["FullName"] ?? "Administrator",
+                            adminPassword);
+                    }
+                    else
+                    {
+                        logger.LogWarning(
+                            "No BootstrapAdmin is configured, so no HR account was created. Set BootstrapAdmin:UserName, BootstrapAdmin:Email and BootstrapAdmin:Password with user secrets or environment variables.");
+                    }
+
+                    await DbInitializer.InitializeAsync(context, userManager, roleManager, bootstrapAdmin);
                 }
                 catch (Exception ex)
                 {
@@ -51,16 +101,20 @@ namespace HRS
             }
 
             app.UseHttpsRedirection();
+
+            // Before anything else answers, so a flood is stopped before it reaches a controller.
+            app.UseMiddleware<RequestBurstMiddleware>();
+
             app.UseRouting();
 
             app.UseAuthentication();
             app.UseAuthorization();
 
-            app.MapStaticAssets();
+            app.UseStaticFiles();
+
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
-                .WithStaticAssets();
+                pattern: "{controller=Home}/{action=Index}/{id?}");
 
             app.Run();
         }

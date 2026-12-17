@@ -1,0 +1,79 @@
+@model List<UserListVm>
+@inject HRS.Application.IServices.IPermissionService PermissionService
+@{
+    ViewData["Title"] = "المستخدمون";
+    var pager = ViewData["Pager"] as HRS.Models.PagerVm;
+    var canAdd = await PermissionService.CanAsync(User.Identity?.Name, Pages.Users, PageAction.Add);
+    var canEdit = await PermissionService.CanAsync(User.Identity?.Name, Pages.Users, PageAction.Edit);
+    var canDelete = await PermissionService.CanAsync(User.Identity?.Name, Pages.Users, PageAction.Delete);
+}
+
+<div class="hrs-page-head">
+    <div>
+        <h1>المستخدمون</h1>
+        <p class="hrs-subtitle">الموظفون يدخلون من شاشة الموظفين، لذلك لا يظهر هنا إلا حسابات الموارد البشرية.</p>
+    </div>
+    @if (canAdd)
+    {
+        <a class="btn btn-primary" asp-action="Create"><i class="ti ti-plus"></i> إضافة مستخدم</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">لا يوجد مستخدمون بعد.</div>
+}
+else
+{
+    <div class="hrs-card p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>اسم المستخدم</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>التليفون</th>
+                        <th>المجموعة</th>
+                        <th>النوع</th>
+                        <th class="table-actions">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td>@user.FullName</td>
+                            <td>@user.UserName</td>
+                            <td dir="ltr" class="text-end">@user.Email</td>
+                            <td dir="ltr" class="text-end">@user.PhoneNumber</td>
+                            <td>@user.GroupName</td>
+                            <td>@DisplayNames.UserType(user.UserType)</td>
+                            <td>
+                                @if (canEdit)
+                                {
+                                    <a class="btn btn-sm btn-light" asp-action="Edit" asp-route-id="@user.Id">
+                                        <i class="ti ti-pencil"></i> تعديل
+                                    </a>
+                                }
+                                @if (canDelete)
+                                {
+                                    <form asp-action="Delete" asp-route-id="@user.Id" method="post" class="d-inline" data-confirm="هل تريد حذف هذا المستخدم؟">
+                                        <button type="submit" class="btn btn-sm btn-light text-danger">
+                                            <i class="ti ti-trash"></i> حذف
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (pager is not null)
+    {
+        @await Html.PartialAsync("_Pager", pager)
+    }
+}

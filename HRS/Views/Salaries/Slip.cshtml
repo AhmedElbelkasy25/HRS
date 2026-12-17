@@ -1,0 +1,36 @@
+@model SalarySlipVm
+@{
+    ViewData["Title"] = "مفردات الراتب";
+}
+
+<div class="hrs-page-head no-print">
+    <div>
+        <h1>مفردات الراتب</h1>
+        <p class="hrs-subtitle">@DisplayNames.Month(Model.Month) @Model.Year</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-primary" data-print><i class="ti ti-printer"></i> طباعة</button>
+        <a class="btn btn-light" asp-action="Index" asp-route-month="@Model.Month" asp-route-year="@Model.Year">رجوع</a>
+    </div>
+</div>
+
+<div class="salary-slip">
+    <h2 class="fs-5 mb-3">نظام الموارد البشرية - مفردات الراتب</h2>
+    <p class="mb-1"><strong>الموظف:</strong> @Model.EmployeeName</p>
+    <p class="mb-1"><strong>القسم:</strong> @Model.Department</p>
+    <p class="mb-1"><strong>الفترة:</strong> @DisplayNames.Month(Model.Month) @Model.Year</p>
+    <p class="mb-3"><strong>تاريخ التعاقد:</strong> @DisplayNames.Date(Model.HiringDate)</p>
+
+    <table class="table table-bordered mb-0">
+        <tbody>
+            <tr><th style="width: 60%;">الراتب الأساسي</th><td>@DisplayNames.Money(Model.BasicSalary)</td></tr>
+            <tr><th>أيام الحضور</th><td>@Model.AttendanceDays</td></tr>
+            <tr><th>أيام الغياب</th><td>@Model.AbsenceDays</td></tr>
+            <tr><th>ساعات إضافي</th><td>@Model.ExtraHours</td></tr>
+            <tr><th>ساعات خصم</th><td>@Model.DeductedHours</td></tr>
+            <tr><th>إجمالي الإضافي</th><td>@DisplayNames.Money(Model.BonusMoney)</td></tr>
+            <tr><th>إجمالي الخصم</th><td>@DisplayNames.Money(Model.DeductedMoney)</td></tr>
+            <tr><th>الصافي</th><td><strong>@DisplayNames.Money(Model.NetSalary)</strong></td></tr>
+        </tbody>
+    </table>
+</div>

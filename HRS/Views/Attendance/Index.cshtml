@@ -1,0 +1,129 @@
+@model AttendanceSearchVm
+@inject HRS.Application.IServices.IPermissionService PermissionService
+@{
+    ViewData["Title"] = "الحضور والانصراف";
+    var pager = ViewData["Pager"] as HRS.Models.PagerVm;
+    var canAdd = await PermissionService.CanAsync(User.Identity?.Name, Pages.Attendance, PageAction.Add);
+    var canEdit = await PermissionService.CanAsync(User.Identity?.Name, Pages.Attendance, PageAction.Edit);
+    var canDelete = await PermissionService.CanAsync(User.Identity?.Name, Pages.Attendance, PageAction.Delete);
+    var fromValue = Model.From?.ToString("yyyy-MM-dd");
+    var toValue = Model.To?.ToString("yyyy-MM-dd");
+}
+
+<div class="hrs-page-head">
+    <div>
+        <h1>الحضور والانصراف</h1>
+        <p class="hrs-subtitle">ابحث باسم الموظف أو القسم أو فترة محددة.</p>
+    </div>
+    @if (canAdd)
+    {
+        <a class="btn btn-primary" asp-action="Create"><i class="ti ti-plus"></i> إضافة سجل حضور</a>
+    }
+</div>
+
+<div class="hrs-card mb-3">
+    <form asp-action="Index" method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label asp-for="EmployeeName" class="form-label">اسم الموظف</label>
+            <input asp-for="EmployeeName" class="form-control" placeholder="اكتب اسم الموظف" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="DepartmentId" class="form-label">القسم</label>
+            <select asp-for="DepartmentId" class="form-select"
+                    asp-items="@(new SelectList(Model.Departments, nameof(OptionVm.Id), nameof(OptionVm.Name)))">
+                <option value="">كل الأقسام</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="From" class="form-label">من تاريخ</label>
+            <input asp-for="From" type="date" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label asp-for="To" class="form-label">إلى تاريخ</label>
+            <input asp-for="To" type="date" class="form-control" />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="ti ti-search"></i> عرض</button>
+            <button type="submit" class="btn btn-light text-nowrap" formaction="@Url.Action("Export")">
+                <i class="ti ti-file-spreadsheet"></i> Excel
+            </button>
+        </div>
+    </form>
+</div>
+
+@if (canAdd)
+{
+    <div class="hrs-card mb-3">
+        <h2>استيراد من Excel</h2>
+        <form asp-action="Import" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label" for="file">ملف الحضور</label>
+                <input type="file" id="file" name="file" accept=".xlsx" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-light"><i class="ti ti-file-spreadsheet"></i> استيراد</button>
+            </div>
+        </form>
+    </div>
+}
+
+@if (!Model.HasFilters)
+{
+    <div class="alert alert-info">ابحث باسم الموظف أو القسم أو فترة محددة لعرض سجلات الحضور.</div>
+}
+else if (Model.Rows.Count == 0)
+{
+    <div class="alert alert-info">لا توجد سجلات مطابقة.</div>
+}
+else
+{
+    <div class="hrs-card p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>الموظف</th>
+                        <th>القسم</th>
+                        <th>التاريخ</th>
+                        <th>الحضور</th>
+                        <th>الانصراف</th>
+                        <th class="table-actions">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td>@row.EmployeeName</td>
+                            <td>@row.DepartmentName</td>
+                            <td>@DisplayNames.Date(row.Date)</td>
+                            <td class="text-nowrap">@DisplayNames.Time(row.ArrivalTime)</td>
+                            <td class="text-nowrap">@DisplayNames.Time(row.DepartureTime)</td>
+                            <td>
+                                @if (canEdit)
+                                {
+                                    <a class="btn btn-sm btn-light" asp-action="Edit" asp-route-id="@row.Id">
+                                        <i class="ti ti-pencil"></i> تعديل
+                                    </a>
+                                }
+                                @if (canDelete)
+                                {
+                                    <form asp-action="Delete" asp-route-id="@row.Id" method="post" class="d-inline" data-confirm="هل تريد حذف هذا السجل؟">
+                                        <button type="submit" class="btn btn-sm btn-light text-danger">
+                                            <i class="ti ti-trash"></i> حذف
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (pager is not null)
+    {
+        @await Html.PartialAsync("_Pager", pager)
+    }
+}

@@ -1,0 +1,46 @@
+@{
+    // Action feedback is shown as toasts so it never pushes the page content around.
+    // Field level validation stays inline in the forms; only the outcome of a submitted
+    // action (add, edit, delete, import, generate, save) comes through TempData.
+    var toasts = new List<(string Variant, string Title, string Icon, string Message, string Role, string Live)>();
+
+    if (TempData["Success"] is string success && !string.IsNullOrWhiteSpace(success))
+    {
+        toasts.Add(("success", "تم بنجاح", "ti ti-circle-check", success, "status", "polite"));
+    }
+
+    if (TempData["Info"] is string info && !string.IsNullOrWhiteSpace(info))
+    {
+        toasts.Add(("info", "ملاحظة", "ti ti-info-circle", info, "status", "polite"));
+    }
+
+    if (TempData["Warning"] is string warning && !string.IsNullOrWhiteSpace(warning))
+    {
+        toasts.Add(("warning", "تنبيه", "ti ti-alert-triangle", warning, "status", "polite"));
+    }
+
+    if (TempData["Error"] is string error && !string.IsNullOrWhiteSpace(error))
+    {
+        toasts.Add(("danger", "تعذر إتمام العملية", "ti ti-alert-circle", error, "alert", "assertive"));
+    }
+}
+
+@if (toasts.Count > 0)
+{
+    <div id="hrs-toasts" class="toast-container hrs-toast-container" aria-live="polite" aria-atomic="true">
+        @foreach (var toast in toasts)
+        {
+            <div class="toast hrs-toast hrs-toast-@toast.Variant"
+                 role="@toast.Role"
+                 aria-live="@toast.Live"
+                 aria-atomic="true">
+                <div class="toast-header">
+                    <i class="@toast.Icon hrs-toast-icon" aria-hidden="true"></i>
+                    <strong class="me-auto hrs-toast-title">@toast.Title</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="إغلاق الإشعار"></button>
+                </div>
+                <div class="toast-body">@toast.Message</div>
+            </div>
+        }
+    </div>
+}

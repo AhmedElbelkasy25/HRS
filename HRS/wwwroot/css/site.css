@@ -1,31 +1,282 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
+/* HRS app styles on top of the InApp (Bootstrap 5) theme. */
 
 html {
-  position: relative;
-  min-height: 100%;
+    font-size: 15px;
 }
 
 body {
-  margin-bottom: 60px;
+    font-family: "Cairo", "Segoe UI", Tahoma, "Helvetica Neue", Arial, sans-serif;
+    background-color: #f6f7f9;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.hrs-content {
+    padding: calc(60px + 1.5rem) 1.75rem 4rem;
+    min-height: 100vh;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.hrs-page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+.hrs-page-head h1 {
+    font-size: 1.4rem;
+    margin: 0;
+}
+
+.hrs-page-head .hrs-subtitle {
+    color: #6c757d;
+    margin: .25rem 0 0;
+    font-size: .9rem;
+}
+
+.hrs-card {
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: .75rem;
+    padding: 1.25rem;
+}
+
+.hrs-card > h2 {
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+}
+
+.hrs-stat .icon-shape {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.table thead th {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.table td,
+.table th {
+    vertical-align: middle;
+}
+
+.table-actions {
+    width: 150px;
+}
+
+.pagination .page-link {
+    min-width: 2.25rem;
+    text-align: center;
+}
+
+.form-label {
+    font-weight: 500;
+}
+
+/* The 12 hour clock fields: hour, minute and the Arabic morning/evening marker. */
+.hrs-time-field {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.hrs-time-field .form-select {
+    width: auto;
+    min-width: 4.25rem;
+    padding-inline: .6rem;
+}
+
+.hrs-time-field [data-time-part="hour"],
+.hrs-time-field [data-time-part="minute"] {
+    width: 4.5rem;
+}
+
+.hrs-time-field .hrs-time-sep {
+    font-weight: 600;
+    color: #6c757d;
+}
+
+.hrs-time-field [data-time-part="meridiem"] {
+    width: 3.75rem;
+    min-width: 3.75rem;
+}
+
+@media (max-width: 575.98px) {
+    .hrs-time-field [data-time-part="hour"],
+    .hrs-time-field [data-time-part="minute"] {
+        width: 4rem;
+    }
+
+    .hrs-time-field [data-time-part="meridiem"] {
+        width: 3.25rem;
+        min-width: 3.25rem;
+    }
+}
+
+/* Searchable employee dropdown (the Select2 style picker). */
+.employee-select {
+    position: relative;
+}
+
+.employee-select-menu {
+    position: absolute;
+    z-index: 1050;
+    inset-inline: 0;
+    top: calc(100% + 2px);
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: .5rem;
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08);
+    max-height: 15rem;
+    overflow-y: auto;
+    display: none;
+}
+
+.employee-select-menu.show {
+    display: block;
+}
+
+.employee-select-option {
+    padding: .5rem .75rem;
+    cursor: pointer;
+    font-size: .95rem;
+}
+
+.employee-select-option:hover,
+.employee-select-option.active {
+    background: #f1f3f5;
+}
+
+.employee-select-empty {
+    padding: .6rem .75rem;
+    color: #6c757d;
+    font-size: .9rem;
+}
+
+.salary-slip {
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: .75rem;
+    padding: 1.75rem;
+    max-width: 720px;
+}
+
+@media print {
+    .topbar,
+    .sidebar,
+    .overlay,
+    .no-print {
+        display: none !important;
+    }
+
+    .content {
+        margin: 0 !important;
+    }
+
+    .hrs-content {
+        padding: 0;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .salary-slip {
+        border: 0;
+        padding: 0;
+    }
+}
+
+/* Action feedback toasts (the messages from TempData). */
+.hrs-toast-container {
+    position: fixed;
+    top: 76px;
+    left: 1rem;
+    right: auto;
+    z-index: 1090;
+    width: min(22rem, calc(100vw - 2rem));
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    pointer-events: none;
+}
+
+.hrs-toast {
+    width: 100%;
+    max-width: none;
+    pointer-events: auto;
+    background-color: #fff;
+    border: 1px solid #e9ecef;
+    border-inline-start: 4px solid var(--bs-primary);
+    border-radius: .6rem;
+    box-shadow: 0 .5rem 1.5rem rgba(23, 23, 23, .12);
+}
+
+.hrs-toast .toast-header {
+    gap: .35rem;
+    background-color: transparent;
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.hrs-toast .toast-body {
+    padding-top: .35rem;
+    font-size: .9rem;
+    line-height: 1.6;
+}
+
+.hrs-toast-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.hrs-toast-title {
+    font-size: .9rem;
+}
+
+.hrs-toast-success {
+    border-inline-start-color: var(--bs-success);
+}
+
+.hrs-toast-success .hrs-toast-icon {
+    color: var(--bs-success);
+}
+
+.hrs-toast-info {
+    border-inline-start-color: var(--bs-info);
+}
+
+.hrs-toast-info .hrs-toast-icon {
+    color: var(--bs-info);
+}
+
+.hrs-toast-warning {
+    border-inline-start-color: var(--bs-warning);
+}
+
+.hrs-toast-warning .hrs-toast-icon {
+    color: var(--bs-warning);
+}
+
+.hrs-toast-danger {
+    border-inline-start-color: var(--bs-danger);
+}
+
+.hrs-toast-danger .hrs-toast-icon {
+    color: var(--bs-danger);
+}
+
+@media (max-width: 575.98px) {
+    .hrs-toast-container {
+        top: auto;
+        bottom: 1rem;
+        left: .75rem;
+        right: .75rem;
+        width: auto;
+    }
 }

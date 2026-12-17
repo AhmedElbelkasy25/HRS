@@ -1,0 +1,62 @@
+@model DailyReportFormVm
+@{
+    ViewData["Title"] = Model.IsEdit ? "تعديل سجل حضور" : "إضافة سجل حضور";
+    var action = Model.IsEdit ? "Edit" : "Create";
+    var selected = Model.Employees.FirstOrDefault(employee => employee.Id == Model.EmployeeId);
+}
+
+<div class="hrs-page-head">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="hrs-subtitle">ابحث عن الموظف بالاسم ثم أدخل مواعيد الحضور والانصراف.</p>
+    </div>
+</div>
+
+<div class="hrs-card" style="max-width: 640px;">
+    <form asp-action="@action" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="EmployeeId" class="form-label">الموظف</label>
+            <partial name="_EmployeeSelect" model="@(new HRS.Models.EmployeeSelectVm
+                     {
+                         Name = "EmployeeId",
+                         SelectedId = Model.EmployeeId,
+                         SelectedText = selected?.Name,
+                         Url = Url.Action("Lookup", "Employees")
+                     })" />
+            <span asp-validation-for="EmployeeId" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Date" class="form-label">التاريخ</label>
+            <input asp-for="Date" type="date" class="form-control" />
+            <span asp-validation-for="Date" class="text-danger small"></span>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="ArrivalTime" class="form-label">موعد الحضور</label>
+                <partial name="_TimeField" model="@(new TimeFieldVm { Name = "ArrivalTime", Value = Model.ArrivalTime })" />
+                <input asp-for="ArrivalTime" type="hidden" data-time-value />
+                <span asp-validation-for="ArrivalTime" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DepartureTime" class="form-label">موعد الانصراف</label>
+                <partial name="_TimeField" model="@(new TimeFieldVm { Name = "DepartureTime", Value = Model.DepartureTime })" />
+                <input asp-for="DepartureTime" type="hidden" data-time-value />
+                <span asp-validation-for="DepartureTime" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary" data-confirm="هل تريد حفظ هذا السجل؟">حفظ</button>
+            <a class="btn btn-light" asp-action="Index">إلغاء</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/employee-select.js" asp-append-version="true"></script>
+    <script src="~/js/time-field.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,136 @@
+@model SalaryReportVm
+@inject HRS.Application.IServices.IPermissionService PermissionService
+@{
+    ViewData["Title"] = "الرواتب";
+    var pager = ViewData["Pager"] as HRS.Models.PagerVm;
+    var canGenerate = await PermissionService.CanAsync(User.Identity?.Name, Pages.Salaries, PageAction.Add);
+    var selected = Model.Employees.FirstOrDefault(employee => employee.Id == Model.EmployeeId);
+}
+
+<div class="hrs-page-head">
+    <div>
+        <h1>الرواتب</h1>
+        <p class="hrs-subtitle">تقرير رواتب الموظفين عن شهر محدد.</p>
+    </div>
+</div>
+
+<div class="hrs-card mb-3">
+    <form asp-action="Index" method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" for="employee-filter">الموظف</label>
+            <div id="employee-filter">
+                <partial name="_EmployeeSelect" model="@(new HRS.Models.EmployeeSelectVm
+                         {
+                             Name = "employeeId",
+                             SelectedId = Model.EmployeeId,
+                             SelectedText = selected?.Name,
+                             Url = Url.Action("Lookup", "Employees"),
+                             Placeholder = "كل الموظفين - ابحث بالاسم"
+                         })" />
+            </div>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="month">الشهر</label>
+            <select id="month" name="month" class="form-select">
+                @for (var month = 1; month <= 12; month++)
+                {
+                    <option value="@month" selected="@(month == Model.Month)">@DisplayNames.Month(month)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="year">السنة</label>
+            <input id="year" type="number" name="year" value="@Model.Year" class="form-control" min="2008" max="2100" />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="ti ti-search"></i> عرض</button>
+            <a class="btn btn-light" asp-action="Index">إعادة تعيين</a>
+        </div>
+    </form>
+</div>
+
+@if (canGenerate)
+{
+    <div class="hrs-card mb-3">
+        <h2>حساب الرواتب</h2>
+        <form asp-action="Generate" method="post" class="d-flex flex-wrap align-items-center gap-3">
+            <input type="hidden" name="month" value="@Model.Month" />
+            <input type="hidden" name="year" value="@Model.Year" />
+            <button type="submit" class="btn btn-primary"
+                    data-confirm="هل تريد حساب رواتب @DisplayNames.Month(Model.Month) @Model.Year؟">
+                <i class="ti ti-cash"></i> حساب رواتب @DisplayNames.Month(Model.Month) @Model.Year
+            </button>
+            <span class="text-secondary small">المعادلة افتراضية قابلة للتعديل من الإعدادات، وليست سياسة مرتبات نهائية.</span>
+        </form>
+    </div>
+}
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="alert alert-info">لا توجد رواتب لهذه الفترة. استخدم زر الحساب لإنشائها.</div>
+}
+else
+{
+    <div class="hrs-card p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>الموظف</th>
+                        <th>القسم</th>
+                        <th>الراتب الأساسي</th>
+                        <th>أيام الحضور</th>
+                        <th>أيام الغياب</th>
+                        <th>ساعات إضافي</th>
+                        <th>ساعات خصم</th>
+                        <th>إجمالي الإضافي</th>
+                        <th>إجمالي الخصم</th>
+                        <th>الصافي</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td>@row.EmployeeName</td>
+                            <td>@row.Department</td>
+                            <td>@DisplayNames.Money(row.BasicSalary)</td>
+                            <td>@row.AttendanceDays</td>
+                            <td>@row.AbsenceDays</td>
+                            <td>@row.ExtraHours.ToString("N2")</td>
+                            <td>@row.DeductedHours.ToString("N2")</td>
+                            <td>@DisplayNames.Money(row.BonusMoney)</td>
+                            <td>@DisplayNames.Money(row.DeductedMoney)</td>
+                            <td>@DisplayNames.Money(row.NetSalary)</td>
+                            <td>
+                                @if (row.Id > 0)
+                                {
+                                    <a class="btn btn-sm btn-light" asp-action="Slip" asp-route-id="@row.Id">
+                                        <i class="ti ti-printer"></i> طباعة
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="9">الإجمالي</th>
+                        <th>@DisplayNames.Money(Model.TotalNetSalary)</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    @if (pager is not null)
+    {
+        @await Html.PartialAsync("_Pager", pager)
+    }
+}
+
+@section Scripts {
+    <script src="~/js/employee-select.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,106 @@
+@model OfficialVacationListVm
+@inject HRS.Application.IServices.IPermissionService PermissionService
+@{
+    ViewData["Title"] = "الإجازات الرسمية";
+    var pager = ViewData["Pager"] as HRS.Models.PagerVm;
+    var canAdd = await PermissionService.CanAsync(User.Identity?.Name, Pages.OfficialVacations, PageAction.Add);
+    var canEdit = await PermissionService.CanAsync(User.Identity?.Name, Pages.OfficialVacations, PageAction.Edit);
+    var canDelete = await PermissionService.CanAsync(User.Identity?.Name, Pages.OfficialVacations, PageAction.Delete);
+    var editing = Model.Editing;
+}
+
+<div class="hrs-page-head">
+    <div>
+        <h1>الإجازات الرسمية</h1>
+        <p class="hrs-subtitle">اسم وتاريخ كل إجازة رسمية خلال السنة الميلادية.</p>
+    </div>
+    <form asp-action="Index" method="get" class="d-flex align-items-center gap-2">
+        <label class="form-label mb-0" for="year">السنة</label>
+        <select id="year" name="year" class="form-select" style="width: 120px;" onchange="this.form.submit()">
+            @foreach (var year in Model.Years)
+            {
+                <option value="@year" selected="@(year == Model.Year)">@year</option>
+            }
+        </select>
+        <noscript><button type="submit" class="btn btn-light">عرض</button></noscript>
+    </form>
+</div>
+
+@if (canAdd || canEdit)
+{
+    <div class="hrs-card mb-3">
+        <h2>@(editing is null ? "إضافة إجازة" : "تعديل إجازة")</h2>
+        <form asp-action="@(editing is null ? "Create" : "Edit")" method="post" class="row g-2 align-items-end">
+            @if (editing is not null)
+            {
+                <input type="hidden" name="Id" value="@editing.Id" />
+            }
+            <div class="col-md-4">
+                <label class="form-label" for="Name">اسم الإجازة</label>
+                <input type="text" id="Name" name="Name" value="@editing?.Name" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="Date">التاريخ</label>
+                <input type="date" id="Date" name="Date" value="@(editing?.Date?.ToString("yyyy-MM-dd"))" class="form-control" />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">@(editing is null ? "إضافة" : "تحديث")</button>
+                @if (editing is not null)
+                {
+                    <a class="btn btn-light" asp-action="Index" asp-route-year="@Model.Year">إلغاء</a>
+                }
+            </div>
+        </form>
+    </div>
+}
+
+@if (Model.Vacations.Count == 0)
+{
+    <div class="alert alert-info">لا توجد إجازات رسمية في @Model.Year.</div>
+}
+else
+{
+    <div class="hrs-card p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>اسم الإجازة</th>
+                        <th>التاريخ</th>
+                        <th class="table-actions">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vacation in Model.Vacations)
+                    {
+                        <tr>
+                            <td>@vacation.Name</td>
+                            <td>@DisplayNames.Date(vacation.Date)</td>
+                            <td>
+                                @if (canEdit)
+                                {
+                                    <a class="btn btn-sm btn-light" asp-action="Edit" asp-route-id="@vacation.Id" asp-route-year="@Model.Year" asp-route-page="@pager?.Page">
+                                        <i class="ti ti-pencil"></i> تعديل
+                                    </a>
+                                }
+                                @if (canDelete)
+                                {
+                                    <form asp-action="Delete" asp-route-id="@vacation.Id" asp-route-year="@Model.Year" method="post" class="d-inline" data-confirm="هل تريد حذف هذه الإجازة؟">
+                                        <button type="submit" class="btn btn-sm btn-light text-danger">
+                                            <i class="ti ti-trash"></i> حذف
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (pager is not null)
+    {
+        @await Html.PartialAsync("_Pager", pager)
+    }
+}

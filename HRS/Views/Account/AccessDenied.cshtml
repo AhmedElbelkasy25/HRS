@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "لا يوجد صلاحية";
+}
+
+<div class="hrs-page-head">
+    <div>
+        <h1>لا يوجد صلاحية</h1>
+        <p class="hrs-subtitle">هذه الصفحة غير متاحة لحسابك.</p>
+    </div>
+</div>
+
+<div class="hrs-card">
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <span class="icon-shape icon-md bg-danger bg-opacity-10 text-danger rounded-2">
+            <i class="ti ti-alert-triangle fs-4"></i>
+        </span>
+        <p class="mb-0">مجموعة المستخدم الخاصة بك لا تملك صلاحية فتح هذه الصفحة. تواصل مع مسؤول الموارد البشرية إذا كنت تحتاج الوصول إليها.</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">العودة إلى لوحة التحكم</a>
+</div>
