@@ -300,8 +300,7 @@ namespace HRS.Application.Services
                 e.NationId.Contains(search));
         }
 
-        // The columns of the list are projected in the database, so a page query only reads
-        // the rows it shows and the values it prints.
+
         private static Expression<Func<Employee, EmployeeListVm>> ToListVm()
         {
             return e => new EmployeeListVm
