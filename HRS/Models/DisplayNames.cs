@@ -53,7 +53,17 @@ namespace HRS.Models
 
         public static string Time(TimeSpan? value)
         {
-            return value?.ToString(@"hh\:mm") ?? "-";
+            if (value is null)
+            {
+                return "-";
+            }
+
+            var time = value.Value;
+            var hours = ((time.Hours % 24) + 24) % 24;
+            var hour = hours % 12 == 0 ? 12 : hours % 12;
+            var marker = hours < 12 ? "ص" : "م";
+
+            return $"{hour}:{time.Minutes:00} {marker}";
         }
 
         public static string Date(DateTime? value)

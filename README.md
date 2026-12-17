@@ -58,8 +58,15 @@ Infrastructure, Web).
 - Official vacations per year.
 - Attendance: search by employee, department and period with paging, add, edit and
   delete records, import from Excel and export to Excel.
+- Every list screen pages in the database: the filters, the order and the Skip/Take of
+  the requested page run in SQL, with a separate count query for the pager, so a page
+  loads ten rows instead of the whole table. The Excel export is the exception: it
+  writes every row that matches the search.
 - Salaries: monthly report per employee with attendance and absence days, extra and
   deducted hours, bonus, deduction and net salary, plus a printable slip.
+- Clock times (attendance records and the employee schedule) are shown and entered on
+  the 12 hour clock with the Arabic ص/م marker, so 17:00 reads 5:00 م. The stored value
+  stays 24 hour and the salary calculation is unchanged.
 
 ## Notes and limits
 

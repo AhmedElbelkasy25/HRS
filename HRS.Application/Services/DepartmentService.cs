@@ -1,5 +1,6 @@
 using HRS.Application.IRepositories;
 using HRS.Application.IServices;
+using HRS.Application.Paging;
 using HRS.Application.ViewModels;
 using HRS.Domain.Models;
 using Microsoft.Extensions.Logging;
@@ -24,6 +25,26 @@ namespace HRS.Application.Services
             {
                 logger.LogError(ex, "Loading the departments failed");
                 return (false, "حدث خطأ أثناء تحميل الأقسام", []);
+            }
+        }
+
+        public async Task<(bool Success, string Message, PagedResultVm<OptionVm> Departments)> GetDepartmentsPageAsync(int page, int pageSize)
+        {
+            try
+            {
+                var departments = await unitOfWork.Departments
+                    .GetQueryable(tracked: false)
+                    .OrderBy(d => d.Name)
+                    .ThenBy(d => d.Id)
+                    .Select(d => new OptionVm { Id = d.Id, Name = d.Name })
+                    .ToPagedResultAsync(page, pageSize);
+
+                return (true, string.Empty, departments);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Loading the departments page failed");
+                return (false, "حدث خطأ أثناء تحميل الأقسام", new PagedResultVm<OptionVm> { Page = page, PageSize = pageSize });
             }
         }
 

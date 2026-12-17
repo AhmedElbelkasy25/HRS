@@ -7,7 +7,8 @@ namespace HRS.Application.ViewModels
         public int Year { get; set; }
         public List<StringOptionVm> Employees { get; set; } = [];
         public List<SalaryRowVm> Rows { get; set; } = [];
-        public double TotalNetSalary => Rows.Sum(x => x.NetSalary);
+        public int TotalCount { get; set; }
+        public double TotalNetSalary { get; set; }
     }
 
     public class SalaryRowVm

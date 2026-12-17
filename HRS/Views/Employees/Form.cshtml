@@ -83,12 +83,14 @@
             </div>
             <div class="col-md-3">
                 <label asp-for="ArrivalTime" class="form-label">موعد الحضور</label>
-                <input asp-for="ArrivalTime" type="time" class="form-control" />
+                <partial name="_TimeField" model="@(new TimeFieldVm { Name = "ArrivalTime", Value = Model.ArrivalTime })" />
+                <input asp-for="ArrivalTime" type="hidden" data-time-value />
                 <span asp-validation-for="ArrivalTime" class="text-danger small"></span>
             </div>
             <div class="col-md-3">
                 <label asp-for="DepartureTime" class="form-label">موعد الانصراف</label>
-                <input asp-for="DepartureTime" type="time" class="form-control" />
+                <partial name="_TimeField" model="@(new TimeFieldVm { Name = "DepartureTime", Value = Model.DepartureTime })" />
+                <input asp-for="DepartureTime" type="hidden" data-time-value />
                 <span asp-validation-for="DepartureTime" class="text-danger small"></span>
             </div>
             <div class="col-md-6">
@@ -119,4 +121,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/time-field.js" asp-append-version="true"></script>
 }

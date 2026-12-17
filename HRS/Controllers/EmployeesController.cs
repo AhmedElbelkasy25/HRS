@@ -15,24 +15,24 @@ namespace HRS.Controllers
         IPermissionService permissionService) : Controller
     {
         private const int PageSize = 10;
+        private const int LookupLimit = 20;
 
         [Permission(Pages.Employees, PageAction.View)]
         public async Task<IActionResult> Index(string? search, int page = 1)
         {
-            var result = await employeeService.GetEmployeesAsync(search);
+            var result = await employeeService.GetEmployeesAsync(search, page, PageSize);
 
             if (!result.Success)
             {
                 TempData["Error"] = result.Message;
             }
 
-            var employees = result.Employees ?? [];
-            var pager = PagerVm.Create(page, PageSize, employees.Count, nameof(Index), "Employees", "موظف");
+            var pager = PagerVm.Create(result.Employees.Page, PageSize, result.Employees.TotalCount, nameof(Index), "Employees", "موظف");
 
             ViewData["Search"] = search;
             ViewData["Pager"] = pager;
 
-            return View(employees.Skip((pager.Page - 1) * PageSize).Take(PageSize).ToList());
+            return View(result.Employees.Items);
         }
 
         [HttpGet]
@@ -50,10 +50,9 @@ namespace HRS.Controllers
                 return StatusCode(StatusCodes.Status403Forbidden);
             }
 
-            var result = await employeeService.GetEmployeesAsync(term);
+            var result = await employeeService.LookupEmployeesAsync(term, LookupLimit);
 
             var options = (result.Employees ?? [])
-                .Take(20)
                 .Select(employee => new { id = employee.Id, text = employee.FullName });
 
             return Json(options);

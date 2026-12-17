@@ -1,4 +1,5 @@
 using HRS.Application.IRepositories;
+using HRS.Application.Paging;
 using HRS.Application.IServices;
 using HRS.Application.ViewModels;
 using HRS.Domain.Constants;
@@ -12,38 +13,31 @@ namespace HRS.Application.Services
         IUnitOfWork unitOfWork,
         ILogger<GroupService> logger) : IGroupService
     {
-        public async Task<(bool Success, string Message, List<GroupListVm> Groups)> GetGroupsAsync()
+        public async Task<(bool Success, string Message, PagedResultVm<GroupListVm> Groups)> GetGroupsAsync(int page, int pageSize)
         {
             try
             {
+                var users = unitOfWork.ApplicationUsers.GetQueryable(tracked: false);
+
                 var groups = await unitOfWork.GroupRules
                     .GetQueryable(tracked: false)
-                    .Include(g => g.GroupPageRules)
                     .OrderBy(g => g.Name)
-                    .ToListAsync();
-
-                var users = await unitOfWork.ApplicationUsers
-                    .GetQueryable(tracked: false)
-                    .Where(u => u.GroupRuleId != null)
-                    .Select(u => u.GroupRuleId)
-                    .ToListAsync();
-
-                var result = groups
+                    .ThenBy(g => g.Id)
                     .Select(g => new GroupListVm
                     {
                         Id = g.Id,
                         Name = g.Name,
-                        UsersCount = users.Count(u => u == g.Id),
+                        UsersCount = users.Count(u => u.GroupRuleId == g.Id),
                         PagesCount = g.GroupPageRules.Count(r => r.CanView)
                     })
-                    .ToList();
+                    .ToPagedResultAsync(page, pageSize);
 
-                return (true, string.Empty, result);
+                return (true, string.Empty, groups);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Loading the groups failed");
-                return (false, "حدث خطأ أثناء تحميل المجموعات", []);
+                return (false, "حدث خطأ أثناء تحميل المجموعات", new PagedResultVm<GroupListVm> { Page = page, PageSize = pageSize });
             }
         }
 

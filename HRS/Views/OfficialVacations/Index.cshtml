@@ -79,7 +79,7 @@ else
                             <td>
                                 @if (canEdit)
                                 {
-                                    <a class="btn btn-sm btn-light" asp-action="Edit" asp-route-id="@vacation.Id" asp-route-year="@Model.Year">
+                                    <a class="btn btn-sm btn-light" asp-action="Edit" asp-route-id="@vacation.Id" asp-route-year="@Model.Year" asp-route-page="@pager?.Page">
                                         <i class="ti ti-pencil"></i> تعديل
                                     </a>
                                 }

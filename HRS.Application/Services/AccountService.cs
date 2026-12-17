@@ -1,4 +1,5 @@
 using HRS.Application.IRepositories;
+using HRS.Application.Paging;
 using HRS.Application.IServices;
 using HRS.Application.ViewModels;
 using HRS.Domain.Constants;
@@ -15,7 +16,13 @@ namespace HRS.Application.Services
         IUnitOfWork unitOfWork,
         ILogger<AccountService> logger) : IAccountService
     {
-        public async Task<(bool Success, string Message, ApplicationUser? User)> LoginAsync(LoginVM model)
+        private static readonly string[] InvalidCredentials =
+        [
+            "من فضلك ادخل اسم مستخدم صالح",
+            "من فضلك ادخل كلمة مرور صالحة"
+        ];
+
+        public async Task<(bool Success, IReadOnlyList<string> Messages, ApplicationUser? User)> LoginAsync(LoginVM model)
         {
             try
             {
@@ -28,27 +35,27 @@ namespace HRS.Application.Services
 
                 if (user is null)
                 {
-                    return (false, "من فضلك ادخل اسم مستخدم صالح", null);
+                    return (false, InvalidCredentials, null);
                 }
 
                 var result = await signInManager.PasswordSignInAsync(user, model.Password, false, false);
 
                 if (result.Succeeded)
                 {
-                    return (true, "تم تسجيل الدخول بنجاح", user);
+                    return (true, [], user);
                 }
 
                 if (result.IsLockedOut)
                 {
-                    return (false, "الحساب مغلق، حاول مرة أخرى لاحقاً", null);
+                    return (false, ["الحساب مغلق، حاول مرة أخرى لاحقاً"], null);
                 }
 
-                return (false, "من فضلك ادخل كلمة مرور صالحة", null);
+                return (false, InvalidCredentials, null);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Login failed for {UserName}", model.EmailOrUserName);
-                return (false, "حدث خطأ، حاول مرة أخرى", null);
+                return (false, ["حدث خطأ، حاول مرة أخرى"], null);
             }
         }
 
@@ -57,17 +64,15 @@ namespace HRS.Application.Services
             await signInManager.SignOutAsync();
         }
 
-        public async Task<(bool Success, string Message, List<UserListVm> Users)> GetUsersAsync()
+        public async Task<(bool Success, string Message, PagedResultVm<UserListVm> Users)> GetUsersAsync(int page, int pageSize)
         {
             try
             {
                 var users = await unitOfWork.ApplicationUsers
                     .GetQueryable(tracked: false)
-                    .Include(u => u.GroupRule)
-                    .ToListAsync();
-
-                var result = users
-                    .Where(u => u is not Employee)
+                    .Where(u => !(u is Employee))
+                    .OrderBy(u => u.FullName)
+                    .ThenBy(u => u.Id)
                     .Select(u => new UserListVm
                     {
                         Id = u.Id,
@@ -75,18 +80,17 @@ namespace HRS.Application.Services
                         UserName = u.UserName ?? string.Empty,
                         Email = u.Email ?? string.Empty,
                         PhoneNumber = u.PhoneNumber ?? string.Empty,
-                        GroupName = u.GroupRule?.Name ?? "No group",
-                        UserType = string.IsNullOrWhiteSpace(u.UserType) ? Roles.User : u.UserType
+                        GroupName = u.GroupRule != null ? u.GroupRule.Name : "No group",
+                        UserType = u.UserType == null || u.UserType == string.Empty ? Roles.User : u.UserType
                     })
-                    .OrderBy(u => u.FullName)
-                    .ToList();
+                    .ToPagedResultAsync(page, pageSize);
 
-                return (true, string.Empty, result);
+                return (true, string.Empty, users);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Loading the users failed");
-                return (false, "حدث خطأ أثناء تحميل المستخدمين", []);
+                return (false, "حدث خطأ أثناء تحميل المستخدمين", new PagedResultVm<UserListVm> { Page = page, PageSize = pageSize });
             }
         }
 

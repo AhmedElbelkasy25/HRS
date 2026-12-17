@@ -1,0 +1,29 @@
+@model TimeFieldVm
+@{
+    var value = Model.Value;
+    var hours = value?.Hours ?? 0;
+    var hour12 = hours % 12 == 0 ? 12 : hours % 12;
+    var minute = value?.Minutes ?? 0;
+    var isAfternoon = value is not null && hours >= 12;
+}
+<div class="hrs-time-field" data-time-field data-time-for="@Model.Name">
+    <select class="form-select" data-time-part="hour" aria-label="الساعة">
+        <option value="">--</option>
+        @for (var hour = 1; hour <= 12; hour++)
+        {
+            <option value="@hour" selected="@(value is not null && hour == hour12)">@hour</option>
+        }
+    </select>
+    <span class="hrs-time-sep" aria-hidden="true">:</span>
+    <select class="form-select" data-time-part="minute" aria-label="الدقيقة">
+        @for (var index = 0; index < 60; index++)
+        {
+            var text = index.ToString("00");
+            <option value="@text" selected="@(index == minute)">@text</option>
+        }
+    </select>
+    <select class="form-select" data-time-part="meridiem" aria-label="صباحاً أو مساءً">
+        <option value="am" selected="@(!isAfternoon)">ص</option>
+        <option value="pm" selected="@(isAfternoon)">م</option>
+    </select>
+</div>

@@ -1,5 +1,6 @@
 using ClosedXML.Excel;
 using HRS.Application.IRepositories;
+using HRS.Application.Paging;
 using HRS.Application.IServices;
 using HRS.Application.ViewModels;
 using HRS.Domain.Models;
@@ -18,80 +19,19 @@ namespace HRS.Application.Services
 
             try
             {
-                if (!model.HasFilters)
+                var validation = Validate(model);
+
+                if (validation is not null)
                 {
-                    return (false, "هذه الحقول مطلوبة", empty);
+                    return (false, validation, empty);
                 }
 
-                if (model.From is not null && model.To is not null && model.From.Value.Date > model.To.Value.Date)
+                var result = await Rows(BuildQuery(model)).ToPagedResultAsync(page, pageSize);
+
+                if (result.TotalCount == 0)
                 {
-                    return (false, "من فضلك ادخل تاريخ صحيح", empty);
+                    return (false, NoRowsMessage(model), empty);
                 }
-
-                var query = unitOfWork.DailyReports
-                    .GetQueryable(tracked: false);
-
-                if (!string.IsNullOrWhiteSpace(model.EmployeeName))
-                {
-                    var name = model.EmployeeName.Trim();
-
-                    query = query.Where(r =>
-                        (r.Employee.FullName != null && r.Employee.FullName.Contains(name)) ||
-                        (r.Employee.UserName != null && r.Employee.UserName.Contains(name)));
-                }
-
-                if (model.DepartmentId is not null)
-                {
-                    query = query.Where(r => r.Employee.DepartmentId == model.DepartmentId);
-                }
-
-                if (model.From is not null)
-                {
-                    query = query.Where(r => r.Date >= model.From.Value.Date);
-                }
-
-                if (model.To is not null)
-                {
-                    query = query.Where(r => r.Date <= model.To.Value.Date);
-                }
-
-                var totalCount = await query.CountAsync();
-
-                if (totalCount == 0 && !string.IsNullOrWhiteSpace(model.EmployeeName))
-                {
-                    return (false, "من فضلك ادخل اسم موظف صالح", empty);
-                }
-
-                if (totalCount == 0)
-                {
-                    return (false, "لا يوجد حضور في هذه الفترة", empty);
-                }
-
-                var currentPage = page < 1 ? 1 : page;
-
-                var items = await query
-                    .OrderByDescending(r => r.Date)
-                    .ThenBy(r => r.Employee.FullName)
-                    .Skip((currentPage - 1) * pageSize)
-                    .Take(pageSize)
-                    .Select(r => new AttendanceRowVm
-                    {
-                        Id = r.Id,
-                        EmployeeName = r.Employee.FullName ?? string.Empty,
-                        DepartmentName = r.Employee.Department.Name,
-                        Date = r.Date,
-                        ArrivalTime = r.ArrivalTime,
-                        DepartureTime = r.DepartureTime
-                    })
-                    .ToListAsync();
-
-                var result = new PagedResultVm<AttendanceRowVm>
-                {
-                    Items = items,
-                    Page = currentPage,
-                    PageSize = pageSize,
-                    TotalCount = totalCount
-                };
 
                 return (true, string.Empty, result);
             }
@@ -306,43 +246,60 @@ namespace HRS.Application.Services
 
         public async Task<(bool Success, string Message, byte[]? File, string FileName)> ExportAsync(AttendanceSearchVm model)
         {
-            var search = await SearchAsync(model, 1, 5000);
-
-            if (!search.Success)
+            try
             {
-                return (false, search.Message, null, string.Empty);
+                var validation = Validate(model);
+
+                if (validation is not null)
+                {
+                    return (false, validation, null, string.Empty);
+                }
+
+                var rows = await Rows(BuildQuery(model)).ToListAsync();
+
+                if (rows.Count == 0)
+                {
+                    return (false, NoRowsMessage(model), null, string.Empty);
+                }
+
+                using var workbook = new XLWorkbook();
+                var sheet = workbook.Worksheets.Add("Attendance");
+
+                sheet.Cell(1, 1).Value = "الموظف";
+                sheet.Cell(1, 2).Value = "التاريخ";
+                sheet.Cell(1, 3).Value = "Arrival";
+                sheet.Cell(1, 4).Value = "Departure";
+                sheet.Cell(1, 5).Value = "القسم";
+
+                var header = sheet.Range(1, 1, 1, 5);
+                header.Style.Font.Bold = true;
+
+                var rowIndex = 2;
+
+                foreach (var row in rows)
+                {
+                    sheet.Cell(rowIndex, 1).Value = row.EmployeeName;
+                    sheet.Cell(rowIndex, 2).Value = row.Date.ToString("yyyy-MM-dd");
+                    sheet.Cell(rowIndex, 3).Value = row.ArrivalTime;
+                    sheet.Cell(rowIndex, 4).Value = row.DepartureTime;
+                    sheet.Cell(rowIndex, 5).Value = row.DepartmentName;
+                    sheet.Cell(rowIndex, 3).Style.DateFormat.Format = "h:mm AM/PM";
+                    sheet.Cell(rowIndex, 4).Style.DateFormat.Format = "h:mm AM/PM";
+                    rowIndex++;
+                }
+
+                sheet.Columns().AdjustToContents();
+
+                using var stream = new MemoryStream();
+                workbook.SaveAs(stream);
+
+                return (true, string.Empty, stream.ToArray(), "attendance.xlsx");
             }
-
-            using var workbook = new XLWorkbook();
-            var sheet = workbook.Worksheets.Add("Attendance");
-
-            sheet.Cell(1, 1).Value = "الموظف";
-            sheet.Cell(1, 2).Value = "القسم";
-            sheet.Cell(1, 3).Value = "التاريخ";
-            sheet.Cell(1, 4).Value = "Arrival";
-            sheet.Cell(1, 5).Value = "Departure";
-
-            var header = sheet.Range(1, 1, 1, 5);
-            header.Style.Font.Bold = true;
-
-            var rowIndex = 2;
-
-            foreach (var row in search.Result.Items)
+            catch (Exception ex)
             {
-                sheet.Cell(rowIndex, 1).Value = row.EmployeeName;
-                sheet.Cell(rowIndex, 2).Value = row.DepartmentName;
-                sheet.Cell(rowIndex, 3).Value = row.Date.ToString("yyyy-MM-dd");
-                sheet.Cell(rowIndex, 4).Value = row.ArrivalTime.ToString(@"hh\:mm");
-                sheet.Cell(rowIndex, 5).Value = row.DepartureTime.ToString(@"hh\:mm");
-                rowIndex++;
+                logger.LogError(ex, "Exporting the attendance failed");
+                return (false, "حدث خطأ أثناء تصدير الحضور", null, string.Empty);
             }
-
-            sheet.Columns().AdjustToContents();
-
-            using var stream = new MemoryStream();
-            workbook.SaveAs(stream);
-
-            return (true, string.Empty, stream.ToArray(), "attendance.xlsx");
         }
 
         private async Task<List<StringOptionVm>> GetEmployeeOptionsAsync()
@@ -352,6 +309,76 @@ namespace HRS.Application.Services
             return employees
                 .Select(e => new StringOptionVm { Id = e.Id, Name = e.FullName ?? string.Empty })
                 .ToList();
+        }
+
+        private static string? Validate(AttendanceSearchVm model)
+        {
+            if (!model.HasFilters)
+            {
+                return "هذه الحقول مطلوبة";
+            }
+
+            if (model.From is not null && model.To is not null && model.From.Value.Date > model.To.Value.Date)
+            {
+                return "من فضلك ادخل تاريخ صحيح";
+            }
+
+            return null;
+        }
+
+        private static string NoRowsMessage(AttendanceSearchVm model)
+        {
+            return string.IsNullOrWhiteSpace(model.EmployeeName)
+                ? "لا يوجد حضور في هذه الفترة"
+                : "من فضلك ادخل اسم موظف صالح";
+        }
+
+        private IQueryable<DailyReport> BuildQuery(AttendanceSearchVm model)
+        {
+            var query = unitOfWork.DailyReports.GetQueryable(tracked: false);
+
+            if (!string.IsNullOrWhiteSpace(model.EmployeeName))
+            {
+                var name = model.EmployeeName.Trim();
+
+                query = query.Where(r =>
+                    (r.Employee.FullName != null && r.Employee.FullName.Contains(name)) ||
+                    (r.Employee.UserName != null && r.Employee.UserName.Contains(name)));
+            }
+
+            if (model.DepartmentId is not null)
+            {
+                query = query.Where(r => r.Employee.DepartmentId == model.DepartmentId);
+            }
+
+            if (model.From is not null)
+            {
+                query = query.Where(r => r.Date >= model.From.Value.Date);
+            }
+
+            if (model.To is not null)
+            {
+                query = query.Where(r => r.Date <= model.To.Value.Date);
+            }
+
+            return query;
+        }
+
+        private static IQueryable<AttendanceRowVm> Rows(IQueryable<DailyReport> query)
+        {
+            return query
+                .OrderByDescending(r => r.Date)
+                .ThenBy(r => r.Employee.FullName)
+                .ThenBy(r => r.Id)
+                .Select(r => new AttendanceRowVm
+                {
+                    Id = r.Id,
+                    EmployeeName = r.Employee.FullName ?? string.Empty,
+                    DepartmentName = r.Employee.Department.Name,
+                    Date = r.Date,
+                    ArrivalTime = r.ArrivalTime,
+                    DepartureTime = r.DepartureTime
+                });
         }
 
         private static bool TryReadDate(IXLCell cell, out DateTime value)

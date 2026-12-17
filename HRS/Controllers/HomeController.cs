@@ -25,13 +25,13 @@ namespace HRS.Controllers
 
             if (await permissionService.CanAsync(userName, Pages.Employees, PageAction.View))
             {
-                var employees = await employeeService.GetEmployeesAsync(null);
+                var employees = await employeeService.GetEmployeesAsync(null, 1, 1);
 
                 cards.Add(new DashboardCardVm
                 {
                     Label = "الموظفون",
                     Icon = "ti-users",
-                    Value = employees.Employees.Count.ToString(),
+                    Value = employees.Employees.TotalCount.ToString(),
                     Hint = "إجمالي الموظفين المسجلين",
                     Controller = "Employees"
                 });
@@ -39,13 +39,13 @@ namespace HRS.Controllers
 
             if (await permissionService.CanAsync(userName, Pages.Departments, PageAction.View))
             {
-                var departments = await departmentService.GetDepartmentsAsync();
+                var departments = await departmentService.GetDepartmentsPageAsync(1, 1);
 
                 cards.Add(new DashboardCardVm
                 {
                     Label = "الأقسام",
                     Icon = "ti-building",
-                    Value = departments.Departments.Count.ToString(),
+                    Value = departments.Departments.TotalCount.ToString(),
                     Hint = "أقسام العمل المسجلة",
                     Controller = "Departments"
                 });
@@ -68,7 +68,7 @@ namespace HRS.Controllers
 
             if (await permissionService.CanAsync(userName, Pages.Salaries, PageAction.View))
             {
-                var report = await salaryService.GetReportAsync(null, today.Month, today.Year);
+                var report = await salaryService.GetReportAsync(null, today.Month, today.Year, 1, 1);
 
                 cards.Add(new DashboardCardVm
                 {

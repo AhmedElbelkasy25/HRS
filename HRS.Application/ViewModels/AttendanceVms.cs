@@ -56,13 +56,13 @@ namespace HRS.Application.ViewModels
 
         [Required(ErrorMessage = "هذا الحقل مطلوب")]
         [DataType(DataType.Time)]
-        [DisplayFormat(DataFormatString = @"{0:hh\:mm}", ApplyFormatInEditMode = true)]
+        [DisplayFormat(DataFormatString = @"{0:HH\:mm}", ApplyFormatInEditMode = true)]
         [Display(Name = "موعد الحضور")]
         public TimeSpan? ArrivalTime { get; set; }
 
         [Required(ErrorMessage = "هذا الحقل مطلوب")]
         [DataType(DataType.Time)]
-        [DisplayFormat(DataFormatString = @"{0:hh\:mm}", ApplyFormatInEditMode = true)]
+        [DisplayFormat(DataFormatString = @"{0:HH\:mm}", ApplyFormatInEditMode = true)]
         [Display(Name = "موعد الانصراف")]
         public TimeSpan? DepartureTime { get; set; }
 

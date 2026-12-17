@@ -7,5 +7,19 @@ namespace HRS.Application.ViewModels
         public int PageSize { get; set; }
         public int TotalCount { get; set; }
         public int TotalPages => PageSize <= 0 ? 1 : (int)Math.Ceiling(TotalCount / (double)PageSize);
+
+        public static PagedResultVm<T> FromAll(List<T> items, int page, int pageSize)
+        {
+            var size = pageSize > 0 ? pageSize : 10;
+            var currentPage = page < 1 ? 1 : page;
+
+            return new PagedResultVm<T>
+            {
+                Items = items.Skip((currentPage - 1) * size).Take(size).ToList(),
+                Page = currentPage,
+                PageSize = size,
+                TotalCount = items.Count
+            };
+        }
     }
 }

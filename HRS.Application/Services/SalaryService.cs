@@ -1,4 +1,5 @@
 using HRS.Application.IRepositories;
+using HRS.Application.Paging;
 using HRS.Application.IServices;
 using HRS.Application.ViewModels;
 using HRS.Domain.Enums;
@@ -12,7 +13,7 @@ namespace HRS.Application.Services
         IUnitOfWork unitOfWork,
         ILogger<SalaryService> logger) : ISalaryService
     {
-        public async Task<(bool Success, string Message, SalaryReportVm Model)> GetReportAsync(string? employeeId, int? month, int? year)
+        public async Task<(bool Success, string Message, SalaryReportVm Model)> GetReportAsync(string? employeeId, int? month, int? year, int page, int pageSize)
         {
             var model = new SalaryReportVm
             {
@@ -27,10 +28,6 @@ namespace HRS.Application.Services
 
                 var query = unitOfWork.Salaries
                     .GetQueryable(tracked: false)
-                    .Include(s => s.Employee)
-                    .ThenInclude(e => e.Department)
-                    .Include(s => s.Employee)
-                    .ThenInclude(e => e.WorkInfo)
                     .Where(s => s.Month == model.Month && s.Year == model.Year);
 
                 if (!string.IsNullOrEmpty(employeeId))
@@ -38,32 +35,41 @@ namespace HRS.Application.Services
                     query = query.Where(s => s.EmployeeId == employeeId);
                 }
 
-                var saved = await query
-                    .OrderBy(s => s.Employee.FullName)
-                    .ToListAsync();
-
-                if (saved.Count > 0)
+                if (await query.AnyAsync())
                 {
-                    model.Rows = saved.Select(s => new SalaryRowVm
-                    {
-                        Id = s.Id,
-                        EmployeeId = s.EmployeeId,
-                        EmployeeName = s.Employee.FullName ?? string.Empty,
-                        Department = s.Employee.Department?.Name ?? string.Empty,
-                        BasicSalary = s.Employee.WorkInfo?.Salary ?? 0,
-                        AttendanceDays = s.AttendanceDays,
-                        AbsenceDays = s.AbsenceDays,
-                        ExtraHours = s.ExtraHours,
-                        DeductedHours = s.DeductedHours,
-                        BonusMoney = s.BonusMoney,
-                        DeductedMoney = s.DeductedMoney,
-                        NetSalary = s.NetSalary
-                    }).ToList();
+                    var rows = await query
+                        .OrderBy(s => s.Employee.FullName)
+                        .ThenBy(s => s.Id)
+                        .Select(s => new SalaryRowVm
+                        {
+                            Id = s.Id,
+                            EmployeeId = s.EmployeeId,
+                            EmployeeName = s.Employee.FullName ?? string.Empty,
+                            Department = s.Employee.Department != null ? s.Employee.Department.Name : string.Empty,
+                            BasicSalary = s.Employee.WorkInfo != null ? s.Employee.WorkInfo.Salary : 0,
+                            AttendanceDays = s.AttendanceDays,
+                            AbsenceDays = s.AbsenceDays,
+                            ExtraHours = s.ExtraHours,
+                            DeductedHours = s.DeductedHours,
+                            BonusMoney = s.BonusMoney,
+                            DeductedMoney = s.DeductedMoney,
+                            NetSalary = s.NetSalary
+                        })
+                        .ToPagedResultAsync(page, pageSize);
+
+                    model.Rows = rows.Items;
+                    model.TotalCount = rows.TotalCount;
+                    model.TotalNetSalary = await query.SumAsync(s => s.NetSalary);
 
                     return (true, string.Empty, model);
                 }
 
-                model.Rows = await CalculateAsync(model.Month, model.Year, employeeId);
+                var calculated = await CalculateAsync(model.Month, model.Year, employeeId);
+                var paged = PagedResultVm<SalaryRowVm>.FromAll(calculated, page, pageSize);
+
+                model.Rows = paged.Items;
+                model.TotalCount = paged.TotalCount;
+                model.TotalNetSalary = calculated.Sum(row => row.NetSalary);
 
                 return (true, string.Empty, model);
             }

@@ -17,20 +17,18 @@ namespace HRS.Controllers
         [Permission(Pages.Salaries, PageAction.View)]
         public async Task<IActionResult> Index(string? employeeId, int? month, int? year, int page = 1)
         {
-            var result = await salaryService.GetReportAsync(employeeId, month, year);
+            var result = await salaryService.GetReportAsync(employeeId, month, year, page, PageSize);
 
             if (!result.Success)
             {
                 TempData["Error"] = result.Message;
             }
 
-            var rows = result.Model.Rows;
-            var pager = PagerVm.Create(page, PageSize, rows.Count, nameof(Index), "Salaries", "سجل راتب");
+            var pager = PagerVm.Create(page, PageSize, result.Model.TotalCount, nameof(Index), "Salaries", "سجل راتب");
             pager.Route["employeeId"] = employeeId;
             pager.Route["month"] = result.Model.Month.ToString();
             pager.Route["year"] = result.Model.Year.ToString();
 
-            result.Model.Rows = rows.Skip((pager.Page - 1) * PageSize).Take(PageSize).ToList();
             ViewData["Pager"] = pager;
 
             return View(result.Model);
