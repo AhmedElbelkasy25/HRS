@@ -16,7 +16,13 @@ namespace HRS.Application.Services
         IUnitOfWork unitOfWork,
         ILogger<AccountService> logger) : IAccountService
     {
-        public async Task<(bool Success, string Message, ApplicationUser? User)> LoginAsync(LoginVM model)
+        private static readonly string[] InvalidCredentials =
+        [
+            "من فضلك ادخل اسم مستخدم صالح",
+            "من فضلك ادخل كلمة مرور صالحة"
+        ];
+
+        public async Task<(bool Success, IReadOnlyList<string> Messages, ApplicationUser? User)> LoginAsync(LoginVM model)
         {
             try
             {
@@ -27,29 +33,31 @@ namespace HRS.Application.Services
                     user = await userManager.FindByEmailAsync(model.EmailOrUserName);
                 }
 
+                // SRS 3.1.1 rule 2: a wrong user name, a wrong password, or both, show the
+                // two sentences together. The two cases are not told apart on purpose.
                 if (user is null)
                 {
-                    return (false, "من فضلك ادخل اسم مستخدم صالح", null);
+                    return (false, InvalidCredentials, null);
                 }
 
                 var result = await signInManager.PasswordSignInAsync(user, model.Password, false, false);
 
                 if (result.Succeeded)
                 {
-                    return (true, "تم تسجيل الدخول بنجاح", user);
+                    return (true, [], user);
                 }
 
                 if (result.IsLockedOut)
                 {
-                    return (false, "الحساب مغلق، حاول مرة أخرى لاحقاً", null);
+                    return (false, ["الحساب مغلق، حاول مرة أخرى لاحقاً"], null);
                 }
 
-                return (false, "من فضلك ادخل كلمة مرور صالحة", null);
+                return (false, InvalidCredentials, null);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Login failed for {UserName}", model.EmailOrUserName);
-                return (false, "حدث خطأ، حاول مرة أخرى", null);
+                return (false, ["حدث خطأ، حاول مرة أخرى"], null);
             }
         }
 

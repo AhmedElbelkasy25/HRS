@@ -30,7 +30,11 @@ namespace HRS.Controllers
 
             if (!result.Success)
             {
-                ModelState.AddModelError(string.Empty, result.Message);
+                foreach (var message in result.Messages)
+                {
+                    ModelState.AddModelError(string.Empty, message);
+                }
+
                 return View(model);
             }
 

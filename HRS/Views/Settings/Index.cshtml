@@ -10,7 +10,7 @@
     </div>
 </div>
 
-<form asp-action="Save" method="post">
+<form asp-action="Save" method="post" data-requires-values>
     <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
 
     <div class="hrs-card mb-3">
@@ -18,13 +18,13 @@
         <div class="row g-3">
             <div class="col-md-4">
                 <label asp-for="ExtraHourMultiplier" class="form-label">ساعة الإضافي تساوي (ساعات)</label>
-                <input asp-for="ExtraHourMultiplier" type="number" step="0.5" min="1" class="form-control" />
+                <input asp-for="ExtraHourMultiplier" type="number" step="0.5" min="1" class="form-control" data-value-required />
                 <span asp-validation-for="ExtraHourMultiplier" class="text-danger small"></span>
                 <div class="form-text">مثال: 2 يعني أن ساعة العمل الإضافية تُحسب بساعتين.</div>
             </div>
             <div class="col-md-4">
                 <label asp-for="DeductionHourMultiplier" class="form-label">ساعة التأخير تُخصم بـ (ساعات)</label>
-                <input asp-for="DeductionHourMultiplier" type="number" step="0.5" min="1" class="form-control" />
+                <input asp-for="DeductionHourMultiplier" type="number" step="0.5" min="1" class="form-control" data-value-required />
                 <span asp-validation-for="DeductionHourMultiplier" class="text-danger small"></span>
                 <div class="form-text">مثال: 2 يعني أن ساعة التأخير تُخصم بساعتين.</div>
             </div>
@@ -50,4 +50,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/settings-form.js" asp-append-version="true"></script>
 }
