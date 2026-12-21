@@ -18,5 +18,22 @@ namespace HRS.Infrastructure.Data
         public DbSet<Salary> Salaries { get; set; }
         public DbSet<WeeklyVacation> WeeklyVacations { get; set; }
         public DbSet<WorkInfo> WorkInfos { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.Entity<Employee>(employee =>
+            {
+                employee.Property(e => e.EmployeeNameKey)
+                    .HasMaxLength(Employee.EmployeeNameKeyMaxLength);
+
+                
+                employee.HasIndex(e => e.EmployeeNameKey)
+                    .HasDatabaseName(Employee.EmployeeNameKeyIndexName)
+                    .IsUnique()
+                    .HasFilter("[Discriminator] = N'Employee' AND [EmployeeNameKey] IS NOT NULL");
+            });
+        }
     }
 }

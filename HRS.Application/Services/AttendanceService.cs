@@ -67,6 +67,31 @@ namespace HRS.Application.Services
             return (true, string.Empty, form);
         }
 
+        public async Task<(bool Success, string Message, TimeSpan? ArrivalTime)> GetScheduledArrivalAsync(string? employeeId)
+        {
+            if (string.IsNullOrWhiteSpace(employeeId))
+            {
+                return (false, "من فضلك اختر الموظف", null);
+            }
+
+            var employee = await unitOfWork.Employees
+                .GetOneAsync(expression: e => e.Id == employeeId, tracked: false);
+
+            if (employee is null)
+            {
+                return (false, "الموظف غير موجود", null);
+            }
+
+            var workInfo = await unitOfWork.WorkInfos
+                .GetOneAsync(expression: w => w.EmployeeId == employeeId, tracked: false);
+
+            if (workInfo is null)
+            {
+                return (false, "لا يوجد ميعاد مسجل لهذا الموظف", null);
+            }
+
+            return (true, string.Empty, workInfo.ArrivalTime);
+        }
         public async Task<(bool Success, string Message, int? Id)> SaveAsync(DailyReportFormVm model)
         {
             try

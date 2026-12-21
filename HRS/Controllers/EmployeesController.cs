@@ -91,7 +91,7 @@ namespace HRS.Controllers
 
             if (!result.Success)
             {
-                ModelState.AddModelError(string.Empty, result.Message);
+                ModelState.AddModelError(result.Field ?? string.Empty, result.Message);
                 await FillDepartmentsAsync(model);
                 return View("Form", model);
             }
@@ -137,7 +137,7 @@ namespace HRS.Controllers
 
             if (!result.Success)
             {
-                ModelState.AddModelError(string.Empty, result.Message);
+                ModelState.AddModelError(result.Field ?? string.Empty, result.Message);
                 await FillDepartmentsAsync(model);
                 return View("Form", model);
             }

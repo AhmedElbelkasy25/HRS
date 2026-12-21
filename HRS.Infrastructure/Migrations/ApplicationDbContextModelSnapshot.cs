@@ -505,6 +505,10 @@ namespace HRS.Infrastructure.Migrations
                     b.Property<int>("DepartmentId")
                         .HasColumnType("int");
 
+                    b.Property<string>("EmployeeNameKey")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<int>("Gender")
                         .HasColumnType("int");
 
@@ -517,6 +521,11 @@ namespace HRS.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasIndex("DepartmentId");
+
+                    b.HasIndex("EmployeeNameKey")
+                        .IsUnique()
+                        .HasDatabaseName("IX_AspNetUsers_EmployeeNameKey")
+                        .HasFilter("[Discriminator] = N'Employee' AND [EmployeeNameKey] IS NOT NULL");
 
                     b.HasDiscriminator().HasValue("Employee");
                 });

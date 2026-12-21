@@ -8,7 +8,6 @@ using HRS.Infrastructure.Repositories;
 using HRS.Middleware;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using HRS.Application.Validators;
 using FluentValidation;
 
 namespace HRS

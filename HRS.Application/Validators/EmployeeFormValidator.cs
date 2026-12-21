@@ -2,6 +2,7 @@
 using HRS.Application.Adjustments;
 using HRS.Application.IRepositories;
 using HRS.Application.ViewModels;
+using HRS.Domain.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -23,9 +24,13 @@ namespace HRS.Application.Validators
                 .NotEmpty().WithMessage("هذا الحقل مطلوب");
 
             RuleFor(e => e.FullName)
+                .MaximumLength(Employee.EmployeeNameKeyMaxLength)
+                .WithMessage("الاسم أطول من المسموح");
+
+            RuleFor(e => e.FullName)
                 .MustAsync(IsFullNameAvailableAsync)
                 .When(e => !string.IsNullOrWhiteSpace(e.FullName))
-                .WithMessage("يوجد موظف آخر مسجل بنفس الاسم");
+                .WithMessage(EmployeeNameRules.DuplicateMessage);
 
             RuleFor(e => e.UserName)
                 .NotEmpty().WithMessage("هذا الحقل مطلوب");
@@ -84,6 +89,9 @@ namespace HRS.Application.Validators
                 .NotNull().WithMessage("هذا الحقل مطلوب");
 
             RuleFor(e => e.HiringDate)
+                .NotNull().WithMessage("هذا الحقل مطلوب");
+
+            RuleFor(e => e.HiringDate)
                 .Must(hiringDate => hiringDate!.Value.Date.Year >= 2008 && hiringDate.Value.Date <= DateTime.Today)
                 .When(e => e.HiringDate.HasValue)
                 .WithMessage("من فضلك ادخل تاريخ تعاقد صحيح");
@@ -113,13 +121,12 @@ namespace HRS.Application.Validators
                 return true;
             }
 
-            var compact = normalized.Replace(" ", "");
+            
             var excludeId = string.IsNullOrWhiteSpace(form.Id) ? null : form.Id;
 
             var candidates = await _unitOfWork.Employees.GetAsync(
                 expression: e =>
-                    e.FullName != null &&
-                    e.FullName.Replace(" ", "") == compact &&
+                    e.EmployeeNameKey == normalized &&
                     (excludeId == null || e.Id != excludeId),
                 tracked: false);
 

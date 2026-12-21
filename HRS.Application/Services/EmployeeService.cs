@@ -95,7 +95,7 @@ namespace HRS.Application.Services
             return (true, string.Empty, form);
         }
 
-        public async Task<(bool Success, string Message, string? Id)> CreateEmployeeAsync(EmployeeFormVm model)
+        public async Task<(bool Success, string Message, string? Id, string? Field)> CreateEmployeeAsync(EmployeeFormVm model)
         {
             try
             {
@@ -103,29 +103,32 @@ namespace HRS.Application.Services
 
                 if (validation is not null)
                 {
-                    return (false, validation, null);
+                    return (false, validation, null, null);
                 }
 
                 if (string.IsNullOrWhiteSpace(model.Password))
                 {
-                    return (false, "من فضلك ادخل كلمة المرور", null);
+                    return (false, "من فضلك ادخل كلمة المرور", null, null);
                 }
 
                 if (await userManager.FindByNameAsync(model.UserName) is not null)
                 {
-                    return (false, "اسم المستخدم مستخدم بالفعل", null);
+                    return (false, "اسم المستخدم مستخدم بالفعل", null, nameof(EmployeeFormVm.UserName));
                 }
 
                 if (await userManager.FindByEmailAsync(model.Email) is not null)
                 {
-                    return (false, "البريد الإلكتروني مستخدم بالفعل", null);
+                    return (false, "البريد الإلكتروني مستخدم بالفعل", null, nameof(EmployeeFormVm.Email));
                 }
+
+                var fullName = EmployeeInput.NormalizeName(model.FullName);
 
                 var employee = new Employee
                 {
                     UserName = model.UserName.Trim(),
                     Email = model.Email.Trim(),
-                    FullName = EmployeeInput.NormalizeName(model.FullName),
+                    FullName = fullName,
+                    EmployeeNameKey = string.IsNullOrEmpty(fullName) ? null : fullName,
                     PhoneNumber = EmployeeInput.NormalizeDigits(model.PhoneNumber),
                     Address = model.Address,
                     BirthDate = model.BirthDate!.Value.Date,
@@ -148,21 +151,26 @@ namespace HRS.Application.Services
 
                 if (!result.Succeeded)
                 {
-                    return (false, string.Join(", ", result.Errors.Select(e => e.Description)), null);
+                    return (false, string.Join(", ", result.Errors.Select(e => e.Description)), null, null);
                 }
 
                 await userManager.AddToRoleAsync(employee, Roles.User);
 
-                return (true, "تم إضافة الموظف بنجاح", employee.Id);
+                return (true, "تم إضافة الموظف بنجاح", employee.Id, null);
+            }
+            catch (Exception ex) when (EmployeeNameRules.IsDuplicateNameViolation(ex))
+            {
+                logger.LogWarning(ex, "Creating the employee {UserName} hit the employee name index", model.UserName);
+                return (false, EmployeeNameRules.DuplicateMessage, null, nameof(EmployeeFormVm.FullName));
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Creating the employee {UserName} failed", model.UserName);
-                return (false, "حدث خطأ أثناء حفظ الموظف", null);
+                return (false, "حدث خطأ أثناء حفظ الموظف", null, null);
             }
         }
 
-        public async Task<(bool Success, string Message)> UpdateEmployeeAsync(EmployeeFormVm model)
+        public async Task<(bool Success, string Message, string? Field)> UpdateEmployeeAsync(EmployeeFormVm model)
         {
             try
             {
@@ -170,12 +178,12 @@ namespace HRS.Application.Services
 
                 if (validation is not null)
                 {
-                    return (false, validation);
+                    return (false, validation, null);
                 }
 
                 if (string.IsNullOrEmpty(model.Id))
                 {
-                    return (false, "الموظف غير موجود");
+                    return (false, "الموظف غير موجود", null);
                 }
 
                 var employee = await unitOfWork.Employees
@@ -185,24 +193,27 @@ namespace HRS.Application.Services
 
                 if (employee is null)
                 {
-                    return (false, "الموظف غير موجود");
+                    return (false, "الموظف غير موجود", null);
                 }
 
                 var sameName = await userManager.FindByNameAsync(model.UserName);
 
                 if (sameName is not null && sameName.Id != employee.Id)
                 {
-                    return (false, "اسم المستخدم مستخدم بالفعل");
+                    return (false, "اسم المستخدم مستخدم بالفعل", nameof(EmployeeFormVm.UserName));
                 }
 
                 var sameEmail = await userManager.FindByEmailAsync(model.Email);
 
                 if (sameEmail is not null && sameEmail.Id != employee.Id)
                 {
-                    return (false, "البريد الإلكتروني مستخدم بالفعل");
+                    return (false, "البريد الإلكتروني مستخدم بالفعل", nameof(EmployeeFormVm.Email));
                 }
 
-                employee.FullName = EmployeeInput.NormalizeName(model.FullName);
+                var fullName = EmployeeInput.NormalizeName(model.FullName);
+
+                employee.FullName = fullName;
+                employee.EmployeeNameKey = string.IsNullOrEmpty(fullName) ? null : fullName;
                 employee.PhoneNumber = EmployeeInput.NormalizeDigits(model.PhoneNumber);
                 employee.Address = model.Address;
                 employee.BirthDate = model.BirthDate!.Value.Date;
@@ -219,21 +230,21 @@ namespace HRS.Application.Services
 
                 if (!nameResult.Succeeded)
                 {
-                    return (false, string.Join(", ", nameResult.Errors.Select(e => e.Description)));
+                    return (false, string.Join(", ", nameResult.Errors.Select(e => e.Description)), nameof(EmployeeFormVm.UserName));
                 }
 
                 var emailResult = await userManager.SetEmailAsync(employee, model.Email.Trim());
 
                 if (!emailResult.Succeeded)
                 {
-                    return (false, string.Join(", ", emailResult.Errors.Select(e => e.Description)));
+                    return (false, string.Join(", ", emailResult.Errors.Select(e => e.Description)), nameof(EmployeeFormVm.Email));
                 }
 
                 var result = await userManager.UpdateAsync(employee);
 
                 if (!result.Succeeded)
                 {
-                    return (false, string.Join(", ", result.Errors.Select(e => e.Description)));
+                    return (false, string.Join(", ", result.Errors.Select(e => e.Description)), null);
                 }
 
                 if (!string.IsNullOrWhiteSpace(model.Password))
@@ -243,16 +254,21 @@ namespace HRS.Application.Services
 
                     if (!passwordResult.Succeeded)
                     {
-                        return (false, string.Join(", ", passwordResult.Errors.Select(e => e.Description)));
+                        return (false, string.Join(", ", passwordResult.Errors.Select(e => e.Description)), nameof(EmployeeFormVm.Password));
                     }
                 }
 
-                return (true, "تم تعديل بيانات الموظف بنجاح");
+                return (true, "تم تعديل بيانات الموظف بنجاح", null);
+            }
+            catch (Exception ex) when (EmployeeNameRules.IsDuplicateNameViolation(ex))
+            {
+                logger.LogWarning(ex, "Updating the employee {EmployeeId} hit the employee name index", model.Id);
+                return (false, EmployeeNameRules.DuplicateMessage, nameof(EmployeeFormVm.FullName));
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Updating the employee {EmployeeId} failed", model.Id);
-                return (false, "حدث خطأ أثناء حفظ الموظف");
+                return (false, "حدث خطأ أثناء حفظ الموظف", null);
             }
         }
 
