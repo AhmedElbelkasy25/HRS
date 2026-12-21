@@ -1,12 +1,15 @@
 using HRS.Application.IRepositories;
 using HRS.Application.IServices;
 using HRS.Application.Services;
+using HRS.Application.Validators;
 using HRS.Domain.Models;
 using HRS.Infrastructure.Data;
 using HRS.Infrastructure.Repositories;
 using HRS.Middleware;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using HRS.Application.Validators;
+using FluentValidation;
 
 namespace HRS
 {
@@ -29,16 +32,21 @@ namespace HRS
                 .AddEntityFrameworkStores<ApplicationDbContext>()
                 .AddDefaultTokenProviders();
 
+
             builder.Services.ConfigureApplicationCookie(options =>
             {
                 options.LoginPath = "/Account/Login";
                 options.AccessDeniedPath = "/Account/AccessDenied";
             });
 
+            // inject services
+            
+            
             builder.Services.AddSingleton<IRateLimitService, RateLimitService>();
 
             builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
 
             builder.Services.AddScoped<IAccountService, AccountService>();
             builder.Services.AddScoped<IGroupService, GroupService>();
@@ -50,6 +58,9 @@ namespace HRS
             builder.Services.AddScoped<ISalaryService, SalaryService>();
             builder.Services.AddScoped<IPermissionService, PermissionService>();
 
+            // inject validators
+
+            builder.Services.AddValidatorsFromAssemblyContaining<EmployeeFormValidator>();
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())

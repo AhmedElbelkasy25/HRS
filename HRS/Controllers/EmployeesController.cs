@@ -1,3 +1,4 @@
+using FluentValidation;
 using HRS.Application.IServices;
 using HRS.Application.ViewModels;
 using HRS.Authorization;
@@ -12,10 +13,11 @@ namespace HRS.Controllers
     [Authorize]
     public class EmployeesController(
         IEmployeeService employeeService,
-        IPermissionService permissionService) : Controller
+        IPermissionService permissionService, IValidator<EmployeeFormVm> employeeFormValidator) : Controller
     {
         private const int PageSize = 10;
         private const int LookupLimit = 20;
+        private readonly IValidator<EmployeeFormVm> _employeeFormValidator = employeeFormValidator;
 
         [Permission(Pages.Employees, PageAction.View)]
         public async Task<IActionResult> Index(string? search, int page = 1)
@@ -35,7 +37,6 @@ namespace HRS.Controllers
             return View(result.Employees.Items);
         }
 
-        [HttpGet]
         public async Task<IActionResult> Lookup(string? term)
         {
             var userName = User.Identity?.Name;
@@ -77,6 +78,7 @@ namespace HRS.Controllers
         [Permission(Pages.Employees, PageAction.Add)]
         public async Task<IActionResult> Create(EmployeeFormVm model)
         {
+            await ApplyFormValidationAsync(model);
             if (!ModelState.IsValid)
             {
                 await FillDepartmentsAsync(model);
@@ -115,6 +117,7 @@ namespace HRS.Controllers
         [Permission(Pages.Employees, PageAction.Edit)]
         public async Task<IActionResult> Edit(EmployeeFormVm model)
         {
+            await ApplyFormValidationAsync(model);
             if (!ModelState.IsValid)
             {
                 await FillDepartmentsAsync(model);
@@ -149,6 +152,15 @@ namespace HRS.Controllers
         {
             var form = await employeeService.GetEmployeeFormAsync(null);
             model.Departments = form.Form?.Departments ?? [];
+        }
+        private async Task ApplyFormValidationAsync(EmployeeFormVm model)
+        {
+            var validation = await _employeeFormValidator.ValidateAsync(model);
+
+            foreach (var error in validation.Errors)
+            {
+                ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
         }
     }
 }
