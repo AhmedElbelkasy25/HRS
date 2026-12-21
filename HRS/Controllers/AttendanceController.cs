@@ -6,6 +6,7 @@ using HRS.Domain.Enums;
 using HRS.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 
 namespace HRS.Controllers
 {
@@ -67,6 +68,29 @@ namespace HRS.Controllers
             }
 
             return File(result.File, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", result.FileName);
+        }
+
+        [HttpGet]
+        [Permission(Pages.Attendance, PageAction.View)]
+        public async Task<IActionResult> ScheduledTimes(string? employeeId)
+        {
+            var result = await attendanceService.GetScheduledTimesAsync(employeeId);
+
+            if (!result.Success || result.ArrivalTime is null || result.DepartureTime is null)
+            {
+                var message = string.IsNullOrWhiteSpace(result.Message)
+                    ? "تعذر قراءة ميعاد الموظف"
+                    : result.Message;
+
+                return Json(new { success = false, message });
+            }
+
+            return Json(new
+            {
+                success = true,
+                arrivalTime = result.ArrivalTime.Value.ToString(@"hh\:mm", CultureInfo.InvariantCulture),
+                departureTime = result.DepartureTime.Value.ToString(@"hh\:mm", CultureInfo.InvariantCulture)
+            });
         }
 
         [Permission(Pages.Attendance, PageAction.Add)]

@@ -39,6 +39,7 @@
                 <partial name="_TimeField" model="@(new TimeFieldVm { Name = "ArrivalTime", Value = Model.ArrivalTime })" />
                 <input asp-for="ArrivalTime" type="hidden" data-time-value />
                 <span asp-validation-for="ArrivalTime" class="text-danger small"></span>
+                
             </div>
             <div class="col-md-6">
                 <label asp-for="DepartureTime" class="form-label">موعد الانصراف</label>
@@ -47,6 +48,16 @@
                 <span asp-validation-for="DepartureTime" class="text-danger small"></span>
             </div>
         </div>
+
+        <div class="mt-3">
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                    data-fill-schedule
+                    data-url="@Url.Action("ScheduledTimes", "Attendance")">
+                حضر في ميعاده
+            </button>
+            <div class="form-text small mt-1 mb-0" data-fill-schedule-message aria-live="polite"></div>
+        </div>
+
 
         <div class="mt-4 d-flex gap-2">
             <button type="submit" class="btn btn-primary" data-confirm="هل تريد حفظ هذا السجل؟">حفظ</button>
@@ -59,4 +70,5 @@
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/employee-select.js" asp-append-version="true"></script>
     <script src="~/js/time-field.js" asp-append-version="true"></script>
+    <script src="~/js/attendance-shortcut.js" asp-append-version="true"></script>
 }

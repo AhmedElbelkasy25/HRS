@@ -1,3 +1,5 @@
+using FluentValidation;
+using HRS.Application.Adjustments;
 using HRS.Application.IRepositories;
 using HRS.Application.IServices;
 using HRS.Application.Services;
@@ -8,7 +10,6 @@ using HRS.Infrastructure.Repositories;
 using HRS.Middleware;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using FluentValidation;
 
 namespace HRS
 {
@@ -56,6 +57,10 @@ namespace HRS
             builder.Services.AddScoped<IAttendanceService, AttendanceService>();
             builder.Services.AddScoped<ISalaryService, SalaryService>();
             builder.Services.AddScoped<IPermissionService, PermissionService>();
+            builder.Services.AddSingleton<IBusinessClock>(_ =>
+                new BusinessClock(builder.Configuration["BusinessTimeZone"]));
+
+
 
             // inject validators
 

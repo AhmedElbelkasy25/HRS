@@ -1,7 +1,8 @@
 using ClosedXML.Excel;
+using HRS.Application.Adjustments;
 using HRS.Application.IRepositories;
-using HRS.Application.Paging;
 using HRS.Application.IServices;
+using HRS.Application.Paging;
 using HRS.Application.ViewModels;
 using HRS.Domain.Models;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +11,7 @@ using Microsoft.Extensions.Logging;
 namespace HRS.Application.Services
 {
     public class AttendanceService(
-        IUnitOfWork unitOfWork,
+        IUnitOfWork unitOfWork, IBusinessClock clock,
         ILogger<AttendanceService> logger) : IAttendanceService
     {
         public async Task<(bool Success, string Message, PagedResultVm<AttendanceRowVm> Result)> SearchAsync(AttendanceSearchVm model, int page, int pageSize)
@@ -44,7 +45,7 @@ namespace HRS.Application.Services
 
         public async Task<(bool Success, string Message, DailyReportFormVm? Form)> GetFormAsync(int? id)
         {
-            var form = new DailyReportFormVm { Employees = await GetEmployeeOptionsAsync() };
+            var form = new DailyReportFormVm { Date = clock.Today, Employees = await GetEmployeeOptionsAsync() };
 
             if (id is null)
             {
@@ -67,11 +68,11 @@ namespace HRS.Application.Services
             return (true, string.Empty, form);
         }
 
-        public async Task<(bool Success, string Message, TimeSpan? ArrivalTime)> GetScheduledArrivalAsync(string? employeeId)
+        public async Task<(bool Success, string Message, TimeSpan? ArrivalTime, TimeSpan? DepartureTime)> GetScheduledTimesAsync(string? employeeId)
         {
             if (string.IsNullOrWhiteSpace(employeeId))
             {
-                return (false, "من فضلك اختر الموظف", null);
+                return (false, "من فضلك اختر الموظف", null, null);
             }
 
             var employee = await unitOfWork.Employees
@@ -79,7 +80,7 @@ namespace HRS.Application.Services
 
             if (employee is null)
             {
-                return (false, "الموظف غير موجود", null);
+                return (false, "الموظف غير موجود", null, null);
             }
 
             var workInfo = await unitOfWork.WorkInfos
@@ -87,10 +88,10 @@ namespace HRS.Application.Services
 
             if (workInfo is null)
             {
-                return (false, "لا يوجد ميعاد مسجل لهذا الموظف", null);
+                return (false, "لا يوجد ميعاد مسجل لهذا الموظف", null, null);
             }
 
-            return (true, string.Empty, workInfo.ArrivalTime);
+            return (true, string.Empty, workInfo.ArrivalTime, workInfo.DepartureTime);
         }
         public async Task<(bool Success, string Message, int? Id)> SaveAsync(DailyReportFormVm model)
         {
