@@ -11,7 +11,7 @@
     </div>
 </div>
 
-<form asp-action="@action" method="post">
+<form asp-action="@action" asp-route-id="@(Model.IsEdit ? Model.Id : null)" method="post">
     <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
     <input type="hidden" asp-for="Id" />
 

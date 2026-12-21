@@ -1,4 +1,5 @@
 using FluentValidation;
+using HRS.Application.Adjustments;
 using HRS.Application.IServices;
 using HRS.Application.ViewModels;
 using HRS.Authorization;
@@ -37,6 +38,7 @@ namespace HRS.Controllers
             return View(result.Employees.Items);
         }
 
+        [HttpGet]
         public async Task<IActionResult> Lookup(string? term)
         {
             var userName = User.Identity?.Name;
@@ -115,8 +117,15 @@ namespace HRS.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Permission(Pages.Employees, PageAction.Edit)]
-        public async Task<IActionResult> Edit(EmployeeFormVm model)
+        public async Task<IActionResult> Edit(string id,EmployeeFormVm model)
         {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                TempData["Error"] = "الموظف غير موجود";
+                return RedirectToAction(nameof(Index));
+            }
+
+            model.Id = id;
             await ApplyFormValidationAsync(model);
             if (!ModelState.IsValid)
             {
@@ -155,6 +164,11 @@ namespace HRS.Controllers
         }
         private async Task ApplyFormValidationAsync(EmployeeFormVm model)
         {
+            model.FullName = EmployeeInput.NormalizeName(model.FullName);
+            model.Nationality = EmployeeInput.NormalizeName(model.Nationality);
+            model.PhoneNumber = EmployeeInput.NormalizeDigits(model.PhoneNumber);
+            model.NationId = EmployeeInput.NormalizeDigits(model.NationId);
+
             var validation = await _employeeFormValidator.ValidateAsync(model);
 
             foreach (var error in validation.Errors)

@@ -60,7 +60,7 @@ namespace HRS
 
             // inject validators
 
-            builder.Services.AddValidatorsFromAssemblyContaining<EmployeeFormValidator>();
+            builder.Services.AddValidatorsFromAssemblyContaining<EmployeeFormValidator>(ServiceLifetime.Scoped);
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())

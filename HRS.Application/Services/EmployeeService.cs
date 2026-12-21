@@ -1,6 +1,7 @@
+using HRS.Application.Adjustments;
 using HRS.Application.IRepositories;
-using HRS.Application.Paging;
 using HRS.Application.IServices;
+using HRS.Application.Paging;
 using HRS.Application.ViewModels;
 using HRS.Domain.Constants;
 using HRS.Domain.Models;
@@ -124,13 +125,13 @@ namespace HRS.Application.Services
                 {
                     UserName = model.UserName.Trim(),
                     Email = model.Email.Trim(),
-                    FullName = model.FullName.Trim(),
-                    PhoneNumber = model.PhoneNumber,
+                    FullName = EmployeeInput.NormalizeName(model.FullName),
+                    PhoneNumber = EmployeeInput.NormalizeDigits(model.PhoneNumber),
                     Address = model.Address,
                     BirthDate = model.BirthDate!.Value.Date,
                     Gender = model.Gender!.Value,
                     Nationality = model.Nationality.Trim(),
-                    NationId = model.NationId.Trim(),
+                    NationId = EmployeeInput.NormalizeDigits(model.NationId),
                     DepartmentId = model.DepartmentId!.Value,
                     UserType = "Employee",
                     EmailConfirmed = true,
@@ -201,13 +202,13 @@ namespace HRS.Application.Services
                     return (false, "البريد الإلكتروني مستخدم بالفعل");
                 }
 
-                employee.FullName = model.FullName.Trim();
-                employee.PhoneNumber = model.PhoneNumber;
+                employee.FullName = EmployeeInput.NormalizeName(model.FullName);
+                employee.PhoneNumber = EmployeeInput.NormalizeDigits(model.PhoneNumber);
                 employee.Address = model.Address;
                 employee.BirthDate = model.BirthDate!.Value.Date;
                 employee.Gender = model.Gender!.Value;
                 employee.Nationality = model.Nationality.Trim();
-                employee.NationId = model.NationId.Trim();
+                employee.NationId = EmployeeInput.NormalizeDigits(model.NationId);
                 employee.DepartmentId = model.DepartmentId!.Value;
                 employee.WorkInfo.HiringDate = model.HiringDate!.Value.Date;
                 employee.WorkInfo.ArrivalTime = model.ArrivalTime!.Value;
