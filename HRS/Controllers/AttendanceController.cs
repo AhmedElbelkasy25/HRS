@@ -180,6 +180,21 @@ namespace HRS.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Permission(Pages.Attendance, PageAction.Add)]
+        public IActionResult Template()
+        {
+            var result = attendanceService.Template();
+
+            if (!result.Success || result.File is null)
+            {
+                TempData["Error"] = result.Message;
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            return File(result.File, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", result.FileName);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Permission(Pages.Attendance, PageAction.Add)]
