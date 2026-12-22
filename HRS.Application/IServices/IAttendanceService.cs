@@ -11,5 +11,6 @@ namespace HRS.Application.IServices
         Task<(bool Success, string Message)> DeleteAsync(int id);
         Task<(bool Success, string Message, int Count)> ImportAsync(Stream stream);
         Task<(bool Success, string Message, byte[]? File, string FileName)> ExportAsync(AttendanceSearchVm model);
+        (bool Success, string Message, byte[]? File, string FileName) Template();
     }
 }

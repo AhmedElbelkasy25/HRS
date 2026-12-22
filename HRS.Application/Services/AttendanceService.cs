@@ -338,6 +338,73 @@ namespace HRS.Application.Services
             }
         }
 
+        public (bool Success, string Message, byte[]? File, string FileName) Template()
+        {
+            try
+            {
+                using var workbook = new XLWorkbook();
+                var sheet = workbook.Worksheets.Add("Attendance");
+
+                sheet.Cell(1, 1).Value = "الموظف";
+                sheet.Cell(1, 2).Value = "التاريخ";
+                sheet.Cell(1, 3).Value = "الحضور";
+                sheet.Cell(1, 4).Value = "الانصراف";
+
+                var header = sheet.Range(1, 1, 1, 4);
+                header.Style.Font.Bold = true;
+
+                sheet.Cell(2, 1).Value = "example.user";
+                sheet.Cell(2, 2).Value = clock.Today;
+                sheet.Cell(2, 3).Value = new TimeSpan(9, 0, 0);
+                sheet.Cell(2, 4).Value = new TimeSpan(17, 0, 0);
+                sheet.Cell(2, 2).Style.DateFormat.Format = "yyyy-mm-dd";
+                sheet.Cell(2, 3).Style.DateFormat.Format = "hh:mm";
+                sheet.Cell(2, 4).Style.DateFormat.Format = "hh:mm";
+                sheet.Row(2).Style.Font.Italic = true;
+
+                var exampleNote = sheet.Cell(1, 6);
+                exampleNote.Value = "الصف الثاني مثال فقط: امسحه أو استبدله ببيانات الموظفين قبل الاستيراد.";
+                exampleNote.Style.Font.FontColor = XLColor.FromHtml("#6c757d");
+                exampleNote.Style.Alignment.WrapText = true;
+
+                sheet.Columns(1, 4).AdjustToContents();
+                sheet.Column(6).Width = 55;
+
+                var guide = workbook.Worksheets.Add("تعليمات");
+                string[] lines =
+                [
+                    "طريقة استخدام قالب استيراد الحضور والانصراف",
+                    "العمود الأول (الموظف): اسم المستخدم أو البريد الإلكتروني أو الاسم الكامل كما هو مسجل في شاشة الموظفين.",
+                    "العمود الثاني (التاريخ): تاريخ الحضور، مثال 2026-01-01.",
+                    "العمود الثالث (الحضور): وقت الحضور بنظام 24 ساعة، مثال 09:00.",
+                    "العمود الرابع (الانصراف): وقت الانصراف بنظام 24 ساعة، ويجب أن يكون بعد وقت الحضور.",
+                    "الصف الأول عناوين الأعمدة ولا يتم استيراده.",
+                    "لا يمكن تسجيل أكثر من سجل حضور واحد للموظف في نفس اليوم، والصفوف المكررة يتم تجاهلها.",
+                    "الصفوف التي بها موظف غير موجود أو تاريخ أو وقت غير صالح يتم تجاهلها ويظهر عددها في رسالة الاستيراد."
+                ];
+
+                for (var index = 0; index < lines.Length; index++)
+                {
+                    var cell = guide.Cell(index + 1, 1);
+                    cell.Value = lines[index];
+                    cell.Style.Alignment.WrapText = true;
+                    cell.Style.Font.Bold = index == 0;
+                }
+
+                guide.Column(1).Width = 110;
+
+                using var stream = new MemoryStream();
+                workbook.SaveAs(stream);
+
+                return (true, string.Empty, stream.ToArray(), "attendance-template.xlsx");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Building the attendance import template failed");
+                return (false, "حدث خطأ أثناء تجهيز قالب الاستيراد", null, string.Empty);
+            }
+        }
+
         private async Task<List<StringOptionVm>> GetEmployeeOptionsAsync()
         {
             var employees = await unitOfWork.Employees.GetAsync(tracked: false, orderBy: e => e.OrderBy(x => x.FullName));
