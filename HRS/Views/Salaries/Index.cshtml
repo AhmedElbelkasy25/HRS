@@ -61,6 +61,7 @@
                 <i class="ti ti-cash"></i> حساب رواتب @DisplayNames.Month(Model.Month) @Model.Year
             </button>
             <span class="text-secondary small">المعادلة افتراضية قابلة للتعديل من الإعدادات، وليست سياسة مرتبات نهائية.</span>
+            <span class="text-secondary small d-block">يوم الغياب يُخصم بقيمة يوم من الراتب الأساسي (الراتب الأساسي ÷ أيام العمل في الشهر).</span>
         </form>
     </div>
 }
@@ -84,6 +85,7 @@ else
                         <th>ساعات إضافي</th>
                         <th>ساعات خصم</th>
                         <th>إجمالي الإضافي</th>
+                        <th>خصم الغياب</th>
                         <th>إجمالي الخصم</th>
                         <th>الصافي</th>
                         <th></th>
@@ -101,6 +103,7 @@ else
                             <td>@row.ExtraHours.ToString("N2")</td>
                             <td>@row.DeductedHours.ToString("N2")</td>
                             <td>@DisplayNames.Money(row.BonusMoney)</td>
+                            <td>@DisplayNames.Money(row.AbsenceDeduction)</td>
                             <td>@DisplayNames.Money(row.DeductedMoney)</td>
                             <td>@DisplayNames.Money(row.NetSalary)</td>
                             <td>
@@ -116,7 +119,7 @@ else
                 </tbody>
                 <tfoot>
                     <tr>
-                        <th colspan="9">الإجمالي</th>
+                        <th colspan="10">الإجمالي</th>
                         <th>@DisplayNames.Money(Model.TotalNetSalary)</th>
                         <th></th>
                     </tr>

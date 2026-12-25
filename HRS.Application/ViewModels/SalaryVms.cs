@@ -23,6 +23,7 @@ namespace HRS.Application.ViewModels
         public double ExtraHours { get; set; }
         public double DeductedHours { get; set; }
         public double BonusMoney { get; set; }
+        public double AbsenceDeduction { get; set; }
         public double DeductedMoney { get; set; }
         public double NetSalary { get; set; }
     }
@@ -40,6 +41,7 @@ namespace HRS.Application.ViewModels
         public double ExtraHours { get; set; }
         public double DeductedHours { get; set; }
         public double BonusMoney { get; set; }
+        public double AbsenceDeduction { get; set; }
         public double DeductedMoney { get; set; }
         public double NetSalary { get; set; }
         public DateTime HiringDate { get; set; }

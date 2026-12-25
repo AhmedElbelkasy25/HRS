@@ -124,6 +124,7 @@ namespace HRS.Application.Services
                     ExtraHours = salary.ExtraHours,
                     DeductedHours = salary.DeductedHours,
                     BonusMoney = salary.BonusMoney,
+                    AbsenceDeduction = await GetAbsenceDeductionAsync(salary),
                     DeductedMoney = salary.DeductedMoney,
                     NetSalary = salary.NetSalary,
                     HiringDate = salary.Employee.WorkInfo?.HiringDate ?? DateTime.MinValue
@@ -136,6 +137,38 @@ namespace HRS.Application.Services
                 logger.LogError(ex, "Loading the salary slip {SalaryId} failed", id);
                 return (false, "حدث خطأ أثناء تحميل مفردات الراتب", null);
             }
+        }
+
+        // the slip is printed from the stored salary row, so the absence part of the deduction is
+        // rebuilt from the same daily rate the report used
+        private async Task<double> GetAbsenceDeductionAsync(Salary salary)
+        {
+            var workInfo = salary.Employee?.WorkInfo;
+
+            if (workInfo is null || salary.AbsenceDays <= 0)
+            {
+                return 0;
+            }
+
+            var weeklyDays = (await unitOfWork.WeeklyVacations.GetAsync(tracked: false))
+                .Select(v => (int)v.Day)
+                .ToHashSet();
+            var officialDates = (await unitOfWork.OfficialVacations.GetAsync(tracked: false))
+                .Where(v => v.Date.Month == salary.Month && v.Date.Year == salary.Year)
+                .Select(v => v.Date.Date)
+                .ToHashSet();
+
+            var workingDays = CountWorkingDays(salary.Month, salary.Year, weeklyDays, officialDates);
+            var dailyHours = Math.Max(0, (workInfo.DepartureTime - workInfo.ArrivalTime).TotalHours);
+
+            if (workingDays <= 0 || dailyHours <= 0)
+            {
+                return 0;
+            }
+
+            var hourlyRate = workInfo.Salary / (workingDays * dailyHours);
+
+            return Math.Round(salary.AbsenceDays * dailyHours * hourlyRate, 2);
         }
 
         // demo formula, not a payroll policy
@@ -166,7 +199,9 @@ namespace HRS.Application.Services
                 .Where(r => r.Date.Month == month && r.Date.Year == year)
                 .ToListAsync();
 
-            var workingDays = CountWorkingDays(month, year, weeklyDays, officialDates);
+            var workingDates = WorkingDates(month, year, weeklyDays, officialDates);
+            var workingDays = workingDates.Count;
+            var today = DateTime.Today;
             var rows = new List<SalaryRowVm>();
 
             foreach (var employee in employees)
@@ -177,8 +212,22 @@ namespace HRS.Application.Services
                 }
 
                 var employeeReports = reports.Where(r => r.EmployeeId == employee.Id).ToList();
-                var attendanceDays = employeeReports.Select(r => r.Date.Date).Distinct().Count();
-                var absenceDays = Math.Max(0, workingDays - attendanceDays);
+
+                // only working days count, so a weekend record does not cancel an absence day
+                var attendanceDays = employeeReports
+                    .Select(r => r.Date.Date)
+                    .Distinct()
+                    .Count(workingDates.Contains);
+
+                // a working day is absent when it has no attendance record, but only for days that have
+                // already passed and only from the hiring date, so the current month is not charged for
+                // days that did not happen yet
+                var hiredOn = employee.WorkInfo.HiringDate == DateTime.MinValue
+                    ? new DateTime(year, month, 1)
+                    : employee.WorkInfo.HiringDate.Date;
+
+                var payableDays = workingDates.Count(date => date >= hiredOn && date <= today);
+                var absenceDays = Math.Max(0, payableDays - attendanceDays);
 
                 var scheduled = employee.WorkInfo.DepartureTime - employee.WorkInfo.ArrivalTime;
                 double extraHours = 0;
@@ -203,13 +252,18 @@ namespace HRS.Application.Services
                     }
                 }
 
-                var dailyHours = scheduled.TotalHours;
+                var dailyHours = Math.Max(0, scheduled.TotalHours);
                 var hourlyRate = dailyHours > 0 && workingDays > 0
                     ? employee.WorkInfo.Salary / (workingDays * dailyHours)
                     : 0;
 
                 var bonus = extraHours * hourlyRate * (config?.ExtraHourMultiplier ?? 1);
-                var deduction = deductedHours * hourlyRate * (config?.DeductionHourMultiplier ?? 1);
+                var latenessDeduction = deductedHours * hourlyRate * (config?.DeductionHourMultiplier ?? 1);
+
+                // an absent day is worth that employee's own scheduled hours at the same hourly rate,
+                // so a full month of absence takes the whole basic salary
+                var absenceDeduction = absenceDays * dailyHours * hourlyRate;
+                var deduction = latenessDeduction + absenceDeduction;
                 var net = employee.WorkInfo.Salary + bonus - deduction;
 
                 rows.Add(new SalaryRowVm
@@ -223,6 +277,7 @@ namespace HRS.Application.Services
                     ExtraHours = extraHours,
                     DeductedHours = deductedHours,
                     BonusMoney = Math.Round(bonus, 2),
+                    AbsenceDeduction = Math.Round(absenceDeduction, 2),
                     DeductedMoney = Math.Round(deduction, 2),
                     NetSalary = Math.Round(net, 2)
                 });
@@ -231,10 +286,10 @@ namespace HRS.Application.Services
             return rows;
         }
 
-        private static int CountWorkingDays(int month, int year, HashSet<int> weeklyDays, HashSet<DateTime> officialDates)
+        private static HashSet<DateTime> WorkingDates(int month, int year, HashSet<int> weeklyDays, HashSet<DateTime> officialDates)
         {
             var daysInMonth = DateTime.DaysInMonth(year, month);
-            var count = 0;
+            var dates = new HashSet<DateTime>();
 
             for (var day = 1; day <= daysInMonth; day++)
             {
@@ -250,10 +305,15 @@ namespace HRS.Application.Services
                     continue;
                 }
 
-                count++;
+                dates.Add(date);
             }
 
-            return count;
+            return dates;
+        }
+
+        private static int CountWorkingDays(int month, int year, HashSet<int> weeklyDays, HashSet<DateTime> officialDates)
+        {
+            return WorkingDates(month, year, weeklyDays, officialDates).Count;
         }
 
         private static int ToWeekDay(DayOfWeek day)
